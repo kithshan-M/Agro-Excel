@@ -4,6 +4,7 @@ import { Catalogue, FilteredCatalogue } from "@/components/seeds/catalogue";
 import { Enquiry } from "@/components/seeds/enquiry";
 import { SeedsHero } from "@/components/seeds/hero";
 import { ListBar } from "@/components/seeds/list-bar";
+import { SeedData } from "@/components/seeds/seed-data";
 import { SeasonCalendar } from "@/components/seeds/season-calendar";
 import { getService } from "@/data/services";
 
@@ -11,7 +12,7 @@ const service = getService("seeds");
 
 export function SeedsView() {
   return (
-    <>
+    <SeedData>
       <SeedsHero service={service} />
       <Suspense fallback={<Catalogue />}>
         <FilteredCatalogue />
@@ -25,6 +26,6 @@ export function SeedsView() {
         />
       </div>
       <ListBar />
-    </>
+    </SeedData>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { seeds } from "@/data/seeds";
 
 /** Packs wanted per seed. Kept in this browser, so it survives a refresh. */
 export type List = Readonly<Record<string, number>>;
@@ -11,15 +10,17 @@ const empty: List = {};
 const listeners = new Set<() => void>();
 let list: List = empty;
 
-/** Keeps only seeds still in the catalogue, with a sensible number of packs. */
+/**
+ * Keeps entries with a sensible number of packs. Seeds no longer sold are
+ * skipped where the list is shown, since the catalogue can change in Sanity.
+ */
 function parse(saved: string | null): List {
   const found: unknown = JSON.parse(saved ?? "{}");
   if (typeof found !== "object" || found === null) return empty;
 
   const result: Record<string, number> = {};
-  for (const { slug } of seeds) {
-    const packs = (found as Record<string, unknown>)[slug];
-    if (typeof packs === "number" && Number.isInteger(packs) && packs > 0) {
+  for (const [slug, packs] of Object.entries(found)) {
+    if (/^[a-z0-9-]{1,96}$/.test(slug) && typeof packs === "number" && Number.isInteger(packs) && packs > 0) {
       result[slug] = Math.min(packs, 999);
     }
   }

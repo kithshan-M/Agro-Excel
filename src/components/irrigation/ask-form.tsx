@@ -8,6 +8,7 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { Choices, fieldClass } from "@/components/ui/choices";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
+import { useSeeds } from "@/components/seeds/seeds-context";
 import { siteConfig } from "@/config/site";
 import { waterSources } from "@/data/greenhouses";
 import {
@@ -17,7 +18,6 @@ import {
   symptoms,
   systemParts,
 } from "@/data/irrigation";
-import { seeds } from "@/data/seeds";
 import { useIrrigation } from "./irrigation-context";
 
 const typeOptions = [...irrigationTypes.map((item) => item.name), "Not sure yet"];
@@ -25,6 +25,7 @@ const typeOptions = [...irrigationTypes.map((item) => item.name), "Not sure yet"
 /** Builds a WhatsApp message from the answers. Nothing is stored or sent by this site. */
 export function IrrigationForm() {
   const t = useT();
+  const seeds = useSeeds();
   const lang = useLang();
   const low = (text: string) => t(text).toLowerCase();
   const { need, setNeed, type, setType, crop, setCrop, symptom, setSymptom, signs } =

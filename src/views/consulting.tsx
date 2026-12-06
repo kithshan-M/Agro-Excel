@@ -9,6 +9,7 @@ import { Stages } from "@/components/consulting/stages";
 import { NextSteps } from "@/components/sections/next-steps";
 import { PageNav } from "@/components/sections/page-nav";
 import { QuestionList } from "@/components/sections/question-list";
+import { SeedData } from "@/components/seeds/seed-data";
 import { consultingQuestions } from "@/data/consulting";
 import { getService } from "@/data/services";
 
@@ -23,23 +24,25 @@ const links = [
 
 export function ConsultingView() {
   return (
-    <ConsultProvider>
-      <ConsultingHero service={service} />
-      <PageNav links={links} action={{ id: "ask", label: "Ask for advice" }} />
-      <Start />
-      <Stages />
-      <ProblemPicker />
-      <PhotoGuide />
-      <AskForm />
-      <QuestionList
-        id="crop-questions"
-        questions={consultingQuestions}
-        topic={service.title.toLowerCase()}
-      />
-      <div className="border-t border-line">
-        <NextSteps title="More from us" slugs={["greenhouses", "irrigation", "seeds"]} />
-      </div>
-      <ConsultBar />
-    </ConsultProvider>
+    <SeedData>
+      <ConsultProvider>
+        <ConsultingHero service={service} />
+        <PageNav links={links} action={{ id: "ask", label: "Ask for advice" }} />
+        <Start />
+        <Stages />
+        <ProblemPicker />
+        <PhotoGuide />
+        <AskForm />
+        <QuestionList
+          id="crop-questions"
+          questions={consultingQuestions}
+          topic={service.title.toLowerCase()}
+        />
+        <div className="border-t border-line">
+          <NextSteps title="More from us" slugs={["greenhouses", "irrigation", "seeds"]} />
+        </div>
+        <ConsultBar />
+      </ConsultProvider>
+    </SeedData>
   );
 }

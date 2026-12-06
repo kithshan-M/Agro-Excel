@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   // Hides the Next.js button in the corner. Errors still show.
   devIndicators: false,
   cacheComponents: true,
+  // Seed photos uploaded in Sanity.
+  images: { remotePatterns: [new URL("https://cdn.sanity.io/images/**")] },
   partialPrefetching: true,
   // Two languages have two layouts, so wrong addresses need a page of their own.
   experimental: { globalNotFound: true },

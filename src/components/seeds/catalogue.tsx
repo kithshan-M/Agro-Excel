@@ -4,10 +4,11 @@ import { useHref, useT, useWhatsapp } from "@/i18n/context";
 import { useState } from "react";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Container } from "@/components/ui/container";
-import { seedKinds, seedPlaces, seeds, type Seed } from "@/data/seeds";
+import { inStock, seedKinds, seedPlaces, type Seed } from "@/data/seeds";
 import { noFilter, setSeedFilter, useSeedFilter, type SeedFilter } from "@/lib/seed-filter";
 import { SeedCard } from "./seed-card";
 import { SeedDetails } from "./seed-details";
+import { useSeeds } from "./seeds-context";
 
 const growsIn = (seed: Seed, place: SeedFilter["place"]) =>
   !place ||
@@ -24,6 +25,7 @@ export function FilteredCatalogue() {
 
 export function Catalogue({ filter = noFilter }: { filter?: SeedFilter }) {
   const t = useT();
+  const seeds = useSeeds();
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState("");
   const to = useHref();
@@ -36,7 +38,13 @@ export function Catalogue({ filter = noFilter }: { filter?: SeedFilter }) {
       (!words || `${seed.name} ${seed.localName ?? ""} ${t(seed.name)}`.toLowerCase().includes(words)) &&
       growsIn(seed, place),
   );
-  const shown = base.filter((seed) => !kind || seed.kind === kind);
+  // In the order of the headings, with out of stock seeds last in each kind,
+  // so Previous and Next in the details follow the page.
+  const rank = (seed: Seed) =>
+    seedKinds.findIndex((item) => item.name === seed.kind) * 2 + (inStock(seed) ? 0 : 1);
+  const shown = base
+    .filter((seed) => !kind || seed.kind === kind)
+    .sort((a, b) => rank(a) - rank(b));
   const filtered = Boolean(words || kind || place);
   // Without a search or kind, each kind gets its own heading.
   const groups =

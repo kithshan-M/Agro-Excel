@@ -8,10 +8,11 @@ import { BusinessDetails } from "@/components/sections/business-details";
 import { ContactCta } from "@/components/sections/contact-cta";
 import { ServicePanels } from "@/components/sections/service-panels";
 import { ListBar } from "@/components/seeds/list-bar";
+import { SeedData } from "@/components/seeds/seed-data";
 
 export function HomeView() {
   return (
-    <>
+    <SeedData>
       <BusinessDetails />
       <HomeHero />
       <Tasks />
@@ -22,6 +23,6 @@ export function HomeView() {
       <Promises />
       <ContactCta />
       <ListBar />
-    </>
+    </SeedData>
   );
 }

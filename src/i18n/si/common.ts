@@ -62,6 +62,7 @@ export const common: Record<string, string> = {
   All: "සියල්ල",
   Kind: "වර්ගය",
   Add: "තෝරන්න",
+  "Out of stock": "තොග නැත",
   Remove: "ඉවත් කරන්න",
   Undo: "ආපසු ගන්න",
   Share: "බෙදාගන්න",

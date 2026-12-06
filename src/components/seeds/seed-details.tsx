@@ -6,7 +6,7 @@ import { Link } from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 import { greenhouseTypes } from "@/data/greenhouses";
 import { irrigationTypes } from "@/data/irrigation";
-import { seedImage, seedKinds, type Seed } from "@/data/seeds";
+import { inStock, seedImage, seedKinds, type Seed } from "@/data/seeds";
 import { useSeedList } from "@/lib/seed-list";
 import { AddOrCount } from "./pack-stepper";
 
@@ -78,7 +78,7 @@ export function SeedDetails({
     >
       {seed && (
         <div className="sm:grid sm:grid-cols-[1fr_1.25fr]">
-          <div className={`relative flex items-center ${kind.tile}`}>
+          <div className={`relative flex items-center ${kind.tile} ${inStock(seed) ? "" : "grayscale"}`}>
             <Image
               key={seed.slug}
               src={seedImage(seed)}
@@ -86,7 +86,7 @@ export function SeedDetails({
               width={640}
               height={520}
               unoptimized={!seed.photo}
-              className="enter mx-auto max-h-52 w-auto object-contain sm:max-h-none sm:w-full"
+              className={`enter mx-auto ${inStock(seed) ? "" : "opacity-60"} max-h-52 w-auto object-contain sm:max-h-none sm:w-full`}
             />
             <span className={`absolute top-3 left-3 rounded px-2.5 py-1 text-sm font-semibold text-white ${kind.band}`}>
               {t(seed.kind)}
@@ -140,7 +140,7 @@ export function SeedDetails({
             <div className="max-sm:sticky max-sm:bottom-0 max-sm:-mx-5 max-sm:-mb-5 max-sm:border-t max-sm:border-line max-sm:bg-white max-sm:px-5 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               <div className="mt-4 grid grid-cols-2 gap-3 max-sm:mt-3">
                 <div>
-                  <AddOrCount slug={seed.slug} name={seed.name} count={list[seed.slug] ?? 0} />
+                  <AddOrCount slug={seed.slug} name={seed.name} count={list[seed.slug] ?? 0} inStock={inStock(seed)} />
                 </div>
                 <a
                   href={ask}

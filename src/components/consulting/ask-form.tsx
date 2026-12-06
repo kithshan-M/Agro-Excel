@@ -7,6 +7,7 @@ import { MessagePanel, useMessage } from "@/components/sections/message-panel";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Choices, fieldClass } from "@/components/ui/choices";
 import { Container } from "@/components/ui/container";
+import { useSeeds } from "@/components/seeds/seeds-context";
 import { Reveal } from "@/components/ui/reveal";
 import { siteConfig } from "@/config/site";
 import {
@@ -17,12 +18,13 @@ import {
   problemAge,
   problemSpread,
 } from "@/data/consulting";
-import { growingPlaces, seeds } from "@/data/seeds";
+import { growingPlaces } from "@/data/seeds";
 import { useConsult } from "./consult-context";
 
 /** Builds a WhatsApp message from the answers. Nothing is stored or sent by this site. */
 export function AskForm() {
   const t = useT();
+  const seeds = useSeeds();
   const lang = useLang();
   const low = (text: string) => t(text).toLowerCase();
   const {

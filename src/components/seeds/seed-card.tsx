@@ -3,7 +3,7 @@
 import { useLang, useT } from "@/i18n/context";
 import Image from "next/image";
 import { Reveal } from "@/components/ui/reveal";
-import { seedImage, seedKinds, type Seed } from "@/data/seeds";
+import { inStock, seedImage, seedKinds, type Seed } from "@/data/seeds";
 import { useSeedList } from "@/lib/seed-list";
 import { AddOrCount } from "./pack-stepper";
 
@@ -28,6 +28,9 @@ export function SeedCard({
   const lang = useLang();
   const count = useSeedList()[seed.slug] ?? 0;
   const kind = seedKinds.find((item) => item.name === seed.kind) ?? seedKinds[0];
+  const available = inStock(seed);
+  // Out of stock seeds are greyed out.
+  const grey = available ? "" : "grayscale";
 
   return (
     // In a sideways row on phones the slide-up would make the row scroll up and down.
@@ -40,11 +43,11 @@ export function SeedCard({
         className={`relative flex h-full flex-col overflow-hidden rounded-lg border bg-white transition duration-200 motion-reduce:transition-none ${count > 0 ? "border-leaf ring-2 ring-leaf" : "border-line"}`}
       >
         <div
-          className={`flex items-center px-3 text-sm font-semibold text-white ${grouped ? "min-h-4" : "min-h-9 pt-1"} ${kind.band} bg-[repeating-linear-gradient(90deg,rgb(255_255_255/0.16)_0_2px,transparent_2px_9px)] bg-[length:100%_7px] bg-no-repeat`}
+          className={`flex items-center px-3 text-sm font-semibold text-white ${grouped ? "min-h-4" : "min-h-9 pt-1"} ${kind.band} ${grey} bg-[repeating-linear-gradient(90deg,rgb(255_255_255/0.16)_0_2px,transparent_2px_9px)] bg-[length:100%_7px] bg-no-repeat`}
         >
           {!grouped && t(seed.kind)}
         </div>
-        <div className={`relative overflow-hidden ${kind.tile}`}>
+        <div className={`relative overflow-hidden ${kind.tile} ${available ? "" : "grayscale opacity-60"}`}>
           <Image
             src={seedImage(seed)}
             alt=""
@@ -87,7 +90,7 @@ export function SeedCard({
             {seed.greenhouse && t(", greenhouse")}
           </p>
           <div className="relative mt-auto">
-            <AddOrCount slug={seed.slug} name={seed.name} count={count} />
+            <AddOrCount slug={seed.slug} name={seed.name} count={count} inStock={available} />
           </div>
         </div>
       </div>
