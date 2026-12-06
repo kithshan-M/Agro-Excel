@@ -11,6 +11,7 @@ import { BuildSteps } from "@/components/sections/build-steps";
 import { NextSteps } from "@/components/sections/next-steps";
 import { PageNav } from "@/components/sections/page-nav";
 import { QuestionList } from "@/components/sections/question-list";
+import { SeedData } from "@/components/seeds/seed-data";
 import { irrigationQuestions } from "@/data/irrigation";
 import { getService } from "@/data/services";
 
@@ -25,35 +26,37 @@ const links = [
 
 export function IrrigationView() {
   return (
-    <IrrigationProvider>
-      <IrrigationHero service={service} />
-      <PageNav
-        links={links}
-        action={{ id: "irrigation-ask", label: "Get a quotation" }}
-      />
-      <Paths />
-      <IrrigationTypes />
-      <SystemPicker />
-      <CareSchedule />
-      <BuildSteps id="irrigation-process" steps={service.points} />
-      <ProjectPreview title="Irrigation projects" kinds={["Irrigation", "Irrigation repair"]} />
-      <IrrigationForm />
-      <QuestionList
-        id="irrigation-questions"
-        questions={irrigationQuestions}
-        topic={service.title.toLowerCase()}
-      />
-      <div className="border-t border-line">
-        <NextSteps
-          title="More from us"
-          slugs={["greenhouses", "seeds", "consulting"]}
+    <SeedData>
+      <IrrigationProvider>
+        <IrrigationHero service={service} />
+        <PageNav
+          links={links}
+          action={{ id: "irrigation-ask", label: "Get a quotation" }}
         />
-      </div>
-      <ActionBar
-        from="irrigation-services"
-        to="irrigation-ask"
-        label="Get a quotation"
-      />
-    </IrrigationProvider>
+        <Paths />
+        <IrrigationTypes />
+        <SystemPicker />
+        <CareSchedule />
+        <BuildSteps id="irrigation-process" steps={service.points} />
+        <ProjectPreview title="Irrigation projects" kinds={["Irrigation", "Irrigation repair"]} />
+        <IrrigationForm />
+        <QuestionList
+          id="irrigation-questions"
+          questions={irrigationQuestions}
+          topic={service.title.toLowerCase()}
+        />
+        <div className="border-t border-line">
+          <NextSteps
+            title="More from us"
+            slugs={["greenhouses", "seeds", "consulting"]}
+          />
+        </div>
+        <ActionBar
+          from="irrigation-services"
+          to="irrigation-ask"
+          label="Get a quotation"
+        />
+      </IrrigationProvider>
+    </SeedData>
   );
 }

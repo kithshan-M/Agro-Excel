@@ -34,6 +34,11 @@ yarn-error.log*
 .env*
 !.env.example
 
+# sanity studio
+/studio/node_modules
+/studio/dist
+/studio/.sanity
+
 # vercel
 .vercel
 

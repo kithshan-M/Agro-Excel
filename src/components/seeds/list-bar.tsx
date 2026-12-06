@@ -5,8 +5,9 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Container } from "@/components/ui/container";
 import { SectionLink } from "@/components/ui/section-link";
-import { seedImage, seeds } from "@/data/seeds";
+import { seedImage } from "@/data/seeds";
 import { useSeedList } from "@/lib/seed-list";
+import { useSeeds } from "./seeds-context";
 
 const button =
   "flex min-h-12 shrink-0 items-center rounded-md bg-sun px-6 font-semibold whitespace-nowrap text-ink transition-colors hover:bg-white";
@@ -19,6 +20,7 @@ const most = 5;
 export function ListBar() {
   const t = useT();
   const list = useSeedList();
+  const seeds = useSeeds();
   const chosen = seeds.filter((seed) => list[seed.slug]);
   const count = chosen.length;
   const [atList, setAtList] = useState(false);

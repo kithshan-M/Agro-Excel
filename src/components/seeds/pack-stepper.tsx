@@ -11,12 +11,15 @@ export function PackStepper({
   name,
   count,
   className = "",
+  more = true,
   onRemove,
 }: {
   slug: string;
   name: string;
   count: number;
   className?: string;
+  /** False when out of stock: packs can only go down. */
+  more?: boolean;
   /** Called instead of removing, so the caller can offer an undo. */
   onRemove?: () => void;
 }) {
@@ -36,11 +39,15 @@ export function PackStepper({
       <span aria-live="polite" className="text-center text-[0.9375rem] font-semibold whitespace-nowrap">
         {t(packs(count), { count })}
       </span>
-      <Step
-        label={t("One pack more of {name}", names)}
-        d="M10 4v12M4 10h12"
-        onClick={() => setPacks(slug, count + 1)}
-      />
+      {more ? (
+        <Step
+          label={t("One pack more of {name}", names)}
+          d="M10 4v12M4 10h12"
+          onClick={() => setPacks(slug, count + 1)}
+        />
+      ) : (
+        <span aria-hidden="true" className="w-10 shrink-0" />
+      )}
     </div>
   );
 }
@@ -65,12 +72,32 @@ function Step({ label, d, onClick }: { label: string; d: string; onClick: () => 
   );
 }
 
-/** Add button that becomes a pack counter. Focus stays on the same spot. */
-export function AddOrCount({ slug, name, count }: { slug: string; name: string; count: number }) {
+/**
+ * Add button that becomes a pack counter. Focus stays on the same spot.
+ * Out of stock, there is nothing to add, but a seed already listed can still be taken off.
+ */
+export function AddOrCount({
+  slug,
+  name,
+  count,
+  inStock = true,
+}: {
+  slug: string;
+  name: string;
+  count: number;
+  inStock?: boolean;
+}) {
   const t = useT();
+  if (!inStock && count === 0) {
+    return (
+      <p className="flex min-h-11 w-full items-center justify-center rounded-md border border-dashed border-field px-2 text-center leading-tight font-semibold text-muted">
+        {t("Out of stock")}
+      </p>
+    );
+  }
   if (count > 0) {
     return (
-      <PackStepper slug={slug} name={name} count={count} className="enter bg-leaf text-white [animation-duration:.25s]" />
+      <PackStepper slug={slug} name={name} count={count} more={inStock} className="enter bg-leaf text-white [animation-duration:.25s]" />
     );
   }
 

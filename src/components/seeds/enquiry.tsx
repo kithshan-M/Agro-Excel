@@ -8,15 +8,17 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { Choices, fieldClass } from "@/components/ui/choices";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
-import { growingPlaces, seedImage, seedKinds, seeds } from "@/data/seeds";
+import { growingPlaces, inStock, seedImage, seedKinds } from "@/data/seeds";
 import { setSeedFilter } from "@/lib/seed-filter";
 import { setList, setPacks, useSeedList, type List } from "@/lib/seed-list";
 import { PackStepper, packs } from "./pack-stepper";
+import { useSeeds } from "./seeds-context";
 
 export function Enquiry() {
   const t = useT();
   const lang = useLang();
   const list = useSeedList();
+  const seeds = useSeeds();
   const [location, setLocation] = useState("");
   const [plot, setPlot] = useState("");
   const [place, setPlace] = useState("");
@@ -40,7 +42,7 @@ export function Enquiry() {
       t("Hello {name}, please send me prices and stock for these seeds:", { name: siteConfig.name }),
       ...chosen.map(
         (seed) =>
-          `- ${t(seed.name)}${seed.localName && lang === "en" ? ` (${seed.localName})` : ""}: ${t(packs(list[seed.slug]), { count: list[seed.slug] })}`,
+          `- ${t(seed.name)}${seed.localName && lang === "en" ? ` (${seed.localName})` : ""}: ${t(packs(list[seed.slug]), { count: list[seed.slug] })}${inStock(seed) ? "" : ` (${t("Out of stock")})`}`,
       ),
       ...(location.trim() ? [`${t("Location")}: ${location.trim()}`] : []),
       ...(plot.trim() ? [`${t("Plot size")}: ${plot.trim()}`] : []),
@@ -78,7 +80,9 @@ export function Enquiry() {
             <p className="mt-1 mb-6 text-lg text-muted">{t("Choose a kind to start with.")}</p>
             <ul className="grid grid-cols-2 gap-3 max-[30rem]:[&:lang(ta)]:grid-cols-1 sm:grid-cols-3 lg:grid-cols-5">
               {seedKinds.map((kind) => {
-                const example = seeds.find((seed) => seed.kind === kind.name);
+                const example =
+                  seeds.find((seed) => seed.kind === kind.name && inStock(seed)) ??
+                  seeds.find((seed) => seed.kind === kind.name);
                 return (
                   <li key={kind.name}>
                     <a
@@ -130,16 +134,20 @@ export function Enquiry() {
                         width={64}
                         height={52}
                         unoptimized={!seed.photo}
-                        className="w-16 rounded-md bg-film"
+                        className={`w-16 rounded-md bg-film ${inStock(seed) ? "" : "grayscale"}`}
                       />
                       <div className="min-w-28 flex-1">
                         <p className="font-semibold">{t(seed.name)}</p>
                         {lang === "en" && <p className="text-muted">{seed.localName}</p>}
+                        {!inStock(seed) && (
+                          <p className="text-sm font-semibold text-[#a3331f]">{t("Out of stock")}</p>
+                        )}
                       </div>
                       <PackStepper
                         slug={seed.slug}
                         name={seed.name}
                         count={count}
+                        more={inStock(seed)}
                         onRemove={() => remove(seed.slug, seed.name)}
                         className="w-44 border border-field text-ink"
                       />

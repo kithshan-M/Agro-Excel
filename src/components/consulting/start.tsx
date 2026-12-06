@@ -7,13 +7,15 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { helpCards, helpTypes } from "@/data/consulting";
-import { seedImage, seedKinds, seeds } from "@/data/seeds";
+import { useSeeds } from "@/components/seeds/seeds-context";
+import { seedImage, seedKinds } from "@/data/seeds";
 import { useConsult } from "./consult-context";
 
 /** Two questions that set up the rest of the page: the crop, then the help. */
 export function Start() {
   const t = useT();
   const { crop, setCrop, help, setHelp, setOpen } = useConsult();
+  const seeds = useSeeds();
   const [search, setSearch] = useState("");
   const words = search.trim().toLowerCase();
   const shown = seeds.filter((seed) =>

@@ -6,16 +6,20 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { SeedCard } from "@/components/seeds/seed-card";
 import { Container } from "@/components/ui/container";
 import { homeSeeds } from "@/data/home";
-import { seeds } from "@/data/seeds";
+import { useSeeds } from "@/components/seeds/seeds-context";
+import { inStock } from "@/data/seeds";
 import { ThisMonth } from "./this-month";
 
 const allSeeds =
   "inline-flex min-h-12 shrink-0 items-center rounded-md border border-leaf px-6 font-semibold text-leaf transition-colors hover:bg-leaf hover:text-white";
 
-const shown = homeSeeds.flatMap((slug) => seeds.find((seed) => seed.slug === slug) ?? []);
-
 export function SeedPreview() {
   const t = useT();
+  const seeds = useSeeds();
+  // The chosen seeds first, then any others, leaving out what is not in stock.
+  const shown = [...homeSeeds.flatMap((slug) => seeds.find((seed) => seed.slug === slug) ?? []), ...seeds]
+    .filter((seed, index, all) => inStock(seed) && all.indexOf(seed) === index)
+    .slice(0, homeSeeds.length);
   return (
     <section className="py-16 md:py-24">
       <Container>

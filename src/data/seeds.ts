@@ -1,4 +1,5 @@
-// Sample data for the seeds page: keep only what you sell.
+// Sample data for the seeds page. Once SANITY_PROJECT_ID is set, the seeds come
+// from Sanity instead (src/lib/sanity.ts) and this list is only a fallback.
 // Areas for okra, gourds, pumpkin, cucumber, brinjal, beans, carrot, beetroot,
 // radish, cabbage and leeks follow FAO and Department of Agriculture groupings.
 // Check the rest, and the local names, before publishing.
@@ -40,7 +41,11 @@ export type Seed = {
   harvest?: string;
   /** Swap the drawing for a photo, e.g. "/images/seeds/my-tomato.jpg". */
   photo?: string;
+  /** False shows the seed greyed out, and it cannot be added to a list. */
+  inStock?: boolean;
 };
+
+export const inStock = (seed: Seed) => seed.inStock !== false;
 
 export const seeds: Seed[] = [
   { slug: "tomato", name: "Tomato", localName: "Thakkali", kind: "Fruiting", area: "Most areas", greenhouse: true, start: nursery, support: true },

@@ -21,6 +21,23 @@ export function LangProvider({
   return <LangContext value={value}>{children}</LangContext>;
 }
 
+/** Adds text kept outside the dictionaries, such as seed names typed in Sanity. */
+export function MoreText({
+  text,
+  children,
+}: {
+  text: Partial<Record<Lang, Dict>>;
+  children: React.ReactNode;
+}) {
+  const { lang, dict } = useContext(LangContext);
+  const more = text[lang];
+  const value = useMemo(
+    () => ({ lang, dict: more && Object.keys(more).length > 0 ? { ...dict, ...more } : dict }),
+    [lang, dict, more],
+  );
+  return <LangContext value={value}>{children}</LangContext>;
+}
+
 export const useLang = () => useContext(LangContext).lang;
 
 /** Translates text. Other values, such as elements, come back unchanged. */
