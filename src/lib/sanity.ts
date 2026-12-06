@@ -43,12 +43,16 @@ const starts: readonly string[] = ["In a nursery, then plant out", "Sow where it
 
 /**
  * The seeds admins keep in Sanity, or the sample seeds in src/data/seeds.ts
- * until SANITY_PROJECT_ID is set. Saved for an hour at most; saving in Sanity
- * refreshes it sooner through the webhook.
+ * until SANITY_PROJECT_ID is set. On the live site it is saved for an hour at
+ * most; saving in Sanity refreshes it sooner through the webhook.
  */
 export async function getSeeds(): Promise<SeedData> {
   "use cache";
-  cacheLife("hours");
+  // While testing with "npm run dev", a refresh fetches the latest seeds in the
+  // background and the one after shows them. Shorter lifetimes ("seconds") would
+  // keep the seeds out of the prebuilt page and need a loading placeholder.
+  if (process.env.NODE_ENV === "development") cacheLife({ stale: 300, revalidate: 1, expire: 3600 });
+  else cacheLife("hours");
   cacheTag(seedsTag);
 
   if (!projectId) return { seeds: sampleSeeds, text: {} };
