@@ -9,7 +9,7 @@ export const siteConfig = {
     "Agro Excel builds greenhouses and irrigation systems, sells vegetable seeds and advises growers on their crops.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   contact: {
-    phone: "",
+    phone: "+94 71 442 6784",
     /** With country code, e.g. "+1 555 000 1234". Turns on every WhatsApp link. */
     whatsapp: "+94 71 442 6784",
     email: "",
