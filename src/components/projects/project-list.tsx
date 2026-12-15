@@ -8,6 +8,7 @@ import { step } from "@/lib/motion";
 import { noFilter, setProjectFilter, useProjectFilter, type ProjectFilter } from "@/lib/project-filter";
 import { kindColours } from "./kind-tags";
 import { ProjectCard, TextCard } from "./project-card";
+import { ProjectMap } from "./project-map";
 
 export const showProjectList = (behavior?: ScrollBehavior) =>
   document.getElementById("project-list")?.scrollIntoView({ behavior });
@@ -150,7 +151,10 @@ export function ProjectList({
           )}
         </div>
         {shown.length > 0 ? (
-          <Roadmap key={title} projects={shown} full={!filtered} district={district} />
+          <>
+            <Roadmap key={title} projects={shown} full={!filtered} district={district} />
+            <ProjectMap key={`map-${title}`} projects={shown} />
+          </>
         ) : (
           <div className="enter mt-5 rounded-lg border border-line bg-white p-8 sm:p-12">
             <p className="font-display text-2xl font-semibold">{t("No projects to show here yet")}</p>

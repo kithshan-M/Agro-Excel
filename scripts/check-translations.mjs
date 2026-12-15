@@ -43,7 +43,7 @@ const used = new Map();
 // The business name stays as it is.
 const add = (key, file) => /[A-Za-z]{2}/.test(key) && key !== "Agro Excel" && !/^M\d/.test(key) && !used.has(key) && used.set(key, file);
 for (const file of walk("src")) {
-  if (/i18n\/|sample-projects|business-details|data\/projects\.ts/.test(file)) continue;
+  if (/i18n\/|sample-projects|business-details|data\/projects\.ts|data\/places\.ts|data\/sri-lanka\.ts/.test(file)) continue;
   const data = /\/data\/|config\/site/.test(file);
   visit(parse(file), (node) => {
     // Text passed to t(...), or chosen inside it, and topics of WhatsApp links
