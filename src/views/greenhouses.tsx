@@ -35,7 +35,7 @@ export function GreenhousesView() {
       <BuildSteps id="process" steps={service.points} className="pt-16 pb-10 md:pt-24 md:pb-14" />
       <SiteChecks />
       <PhotoGrid />
-      <ProjectPreview title="Greenhouse projects" kinds={["Polytunnel", "Net house", "Rain shelter"]} />
+      <ProjectPreview title="Greenhouse projects" kinds={["Greenhouse", "Net house", "Rain shelter"]} />
       <QuoteForm />
       <QuestionList
         id="greenhouse-questions"
