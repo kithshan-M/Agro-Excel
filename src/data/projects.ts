@@ -301,6 +301,7 @@ export const projects: Project[] = [
       { place: "Kegalle", district: "Kegalle" },
     ],
     crop: "Roses and other planting material",
+    count: 4,
     year: "2006–2007",
   },
   {
