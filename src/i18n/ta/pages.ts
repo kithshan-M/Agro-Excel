@@ -132,6 +132,8 @@ export const pages: Record<string, string> = {
   Latest: "சமீபத்தியது",
   "{year}s": "{year}கள்",
   "Jump to years": "ஆண்டுகளுக்குச் செல்லுங்கள்",
+  "50 km": "50 கி.மீ.",
+  "Bigger pins mark more projects.": "பெரிய குறிகள் அதிக திட்டங்களைக் காட்டும்.",
   "{count} places across Sri Lanka. Choose a place to see the projects there.": "இலங்கை முழுவதும் {count} இடங்கள். அங்குள்ள திட்டங்களைப் பார்க்க ஓர் இடத்தைத் தேர்ந்தெடுங்கள்.",
   "Choose a place on the map or in the list.": "வரைபடத்திலோ பட்டியலிலோ ஓர் இடத்தைத் தேர்ந்தெடுங்கள்.",
   "Show earlier years ({years})": "முந்தைய ஆண்டுகளைக் காட்டு ({years})",
