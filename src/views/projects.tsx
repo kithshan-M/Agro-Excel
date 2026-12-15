@@ -9,13 +9,13 @@ import { hasProjects } from "@/lib/projects";
 
 export async function ProjectsView() {
   if (!hasProjects) notFound();
-  const { projects, text } = await getProjectsWithPhotos();
+  const { projects, general, text } = await getProjectsWithPhotos();
 
   return (
     <MoreText text={text}>
       <ProjectsHero />
-      <Suspense fallback={<ProjectList projects={projects} />}>
-        <FilteredProjects projects={projects} />
+      <Suspense fallback={<ProjectList projects={projects} photos={general} />}>
+        <FilteredProjects projects={projects} photos={general} />
       </Suspense>
       <ContactCta topic="a project" />
     </MoreText>
