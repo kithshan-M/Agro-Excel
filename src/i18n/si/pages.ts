@@ -240,7 +240,9 @@ export const pages: Record<string, string> = {
   "Add how Agro Excel started, simple facts such as the year you began, the people customers will talk to and photos of your work in src/data/about.ts. Each part shows once it is filled in.":
     "Agro Excel ආරම්භ වූ ආකාරය, ඔබ ආරම්භ කළ වර්ෂය වැනි සරල කරුණු, පාරිභෝගිකයින් කතා කරන පුද්ගලයින් සහ ඔබේ වැඩවල ඡායාරූප src/data/about.ts හි එක් කරන්න. එක් එක් කොටස පුරවූ පසු පෙන්වයි.",
   "Our story": "අපේ කතාව",
-  "The people you will talk to": "ඔබ කතා කරන අය",
+  "Our directors": "අපගේ අධ්‍යක්ෂවරු",
+  Director: "අධ්‍යක්ෂ",
+  "Diploma in Agriculture": "කෘෂිකර්ම ඩිප්ලෝමාව",
   "Our work": "අපේ වැඩ",
 
   // Contact

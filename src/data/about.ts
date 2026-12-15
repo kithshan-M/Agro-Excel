@@ -98,9 +98,15 @@ export const story: string[] = [
 /** Short true facts, such as { value: "2015", label: "Started" }. */
 export const facts: { value: string; label: string }[] = [];
 
-/** Photos go in public/images/about. Leave photo out to show initials. */
-export const team: { name: string; role: string; photo?: string }[] = [
-  // { name: "Full name", role: "Founder", photo: "founder.jpg" },
+/**
+ * The directors. Names stay as written in every language. Photos go in
+ * public/images/about; leave photo out to show initials.
+ */
+export const team: { fullName: string; role: string; qualification?: string; photo?: string }[] = [
+  { fullName: "S.B.S. Koralegedara", role: "Director", qualification: "Diploma in Agriculture" },
+  { fullName: "H.M.U. Ganathilaka", role: "Director", qualification: "Diploma in Agriculture" },
+  { fullName: "H.B.J.S. Gunawardhana", role: "Director", qualification: "Diploma in Agriculture" },
+  { fullName: "T.L. Karunasagara", role: "Director", qualification: "Diploma in Agriculture" },
 ];
 
 /** Photos of your work, in public/images/about. */

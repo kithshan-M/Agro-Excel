@@ -38,7 +38,7 @@ function knownIn(lang) {
 }
 
 // English in use. Fields that hold addresses, pictures and other codes are left out.
-const codes = new Set(["slug", "key", "href", "image", "icon", "service", "picture", "band", "tile", "file", "photo", "localName", "part"]);
+const codes = new Set(["slug", "key", "href", "image", "icon", "service", "picture", "band", "tile", "file", "photo", "localName", "part", "fullName"]);
 const used = new Map();
 // The business name stays as it is.
 const add = (key, file) => /[A-Za-z]{2}/.test(key) && key !== "Agro Excel" && !/^M\d/.test(key) && !used.has(key) && used.set(key, file);
