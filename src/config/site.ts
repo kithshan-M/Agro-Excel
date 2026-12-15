@@ -11,7 +11,7 @@ export const siteConfig = {
   contact: {
     phone: "",
     /** With country code, e.g. "+1 555 000 1234". Turns on every WhatsApp link. */
-    whatsapp: "",
+    whatsapp: "+94 71 442 6784",
     email: "",
     address: "",
     openingHours: "",
