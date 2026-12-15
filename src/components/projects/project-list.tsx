@@ -2,11 +2,11 @@
 
 import { useHref, useT, useWhatsapp } from "@/i18n/context";
 import { Container } from "@/components/ui/container";
-import { districts, projectKinds, type District, type Project } from "@/data/projects";
+import { districts, milestones, projectKinds, type District, type Project } from "@/data/projects";
 import { step } from "@/lib/motion";
 import { noFilter, setProjectFilter, useProjectFilter, type ProjectFilter } from "@/lib/project-filter";
 import { kindColours } from "./kind-tags";
-import { ProjectCard } from "./project-card";
+import { ProjectCard, TextCard } from "./project-card";
 
 export const showProjectList = (behavior?: ScrollBehavior) =>
   document.getElementById("project-list")?.scrollIntoView({ behavior });
@@ -52,7 +52,7 @@ export function ProjectList({
         : "{kind} projects"
       : district
         ? "Projects in {district}"
-        : "All projects",
+        : "Our journey since 1995",
     names,
   );
   const topic = kind
@@ -142,17 +142,7 @@ export function ProjectList({
           )}
         </div>
         {shown.length > 0 ? (
-          <ul key={title} className="mt-5 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {shown.map((project, index) => {
-              // With a photo, the newest project, or an only result, gets the whole row.
-              const wide = Boolean(project.photos?.length) && (shown.length === 1 || (!filtered && index === 0));
-              return (
-                <li key={project.slug} style={step(index % 3)} className={`enter ${wide ? "sm:col-span-full" : ""}`}>
-                  <ProjectCard project={project} wide={wide} rowOnPhones />
-                </li>
-              );
-            })}
-          </ul>
+          <Roadmap key={title} projects={shown} full={!filtered} />
         ) : (
           <div className="enter mt-5 rounded-lg border border-line bg-white p-8 sm:p-12">
             <p className="font-display text-2xl font-semibold">{t("No projects to show here yet")}</p>
@@ -178,5 +168,92 @@ export function ProjectList({
         )}
       </Container>
     </section>
+  );
+}
+
+/** "1999–2000" and "2008" as numbers, for putting the periods in order. */
+const span = (year: string) => {
+  const [start, end = start] = year.split(/[–-]/).map((part) => Number(part.trim()));
+  return [start, end];
+};
+
+/**
+ * The projects as a journey, oldest first: one stop per year or period, with its
+ * projects beside it. Unfiltered, it starts with how it all began and ends with
+ * an invitation to be next.
+ */
+function Roadmap({ projects, full }: { projects: Project[]; full: boolean }) {
+  const t = useT();
+  const to = useHref();
+  const whatsappLink = useWhatsapp();
+
+  const periods: { year: string; projects: Project[] }[] = [];
+  for (const project of [...projects].sort((a, b) => {
+    const [aStart, aEnd] = span(a.year);
+    const [bStart, bEnd] = span(b.year);
+    return aStart - bStart || aEnd - bEnd;
+  })) {
+    const last = periods[periods.length - 1];
+    if (last?.year === project.year) last.projects.push(project);
+    else periods.push({ year: project.year, projects: [project] });
+  }
+
+  // The line runs down the left on phones, and between the years and the projects on large screens.
+  // The last stop hides the line below its dot, so the road ends there.
+  const stop =
+    "relative pb-10 pl-10 last:pb-0 last:after:absolute last:after:top-5 last:after:bottom-0 last:after:left-[0.6875rem] last:after:w-0.5 last:after:bg-paper lg:grid lg:grid-cols-[9rem_1fr] lg:gap-x-12 lg:pl-0 lg:last:after:left-[calc(9rem+1.5rem-1px)]";
+  const dot = "absolute top-1.5 left-1 size-4 rounded-full ring-4 ring-paper lg:left-[calc(9rem+1.5rem-0.5rem)]";
+  const year = "font-display text-2xl leading-tight font-bold tracking-tight lg:text-right";
+
+  return (
+    <ol className="relative mt-8 before:absolute before:top-3 before:bottom-3 before:left-[0.6875rem] before:w-0.5 before:bg-line lg:before:left-[calc(9rem+1.5rem-1px)]">
+      {full &&
+        milestones.map((item, index) => (
+          <li key={item.year} style={step(index)} className={`enter ${stop}`}>
+            <span aria-hidden="true" className={`${dot} bg-sun`} />
+            <h3 className={year}>{item.year}</h3>
+            <p className="mt-1 max-w-xl text-lg leading-snug lg:mt-0.5">{t(item.text)}</p>
+          </li>
+        ))}
+      {periods.map((period, index) => (
+        <li key={period.year} style={step(Math.min(index, 4))} className={`enter ${stop}`}>
+          <span aria-hidden="true" className={`${dot} bg-leaf`} />
+          <h3 className={`${year} lg:sticky lg:top-[calc(var(--header-offset,0px)+5.5rem)] lg:self-start`}>
+            {period.year}
+            <span className="mt-0.5 block font-sans text-sm font-normal tracking-normal text-muted">
+              {t(period.projects.length === 1 ? "{count} project" : "{count} projects", {
+                count: period.projects.length,
+              })}
+            </span>
+          </h3>
+          <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:mt-0 xl:grid-cols-3">
+            {period.projects.map((project) => (
+              <li key={project.slug}>
+                {project.photos?.length ? (
+                  <ProjectCard project={project} />
+                ) : (
+                  <TextCard project={project} showYear={false} heading="h4" />
+                )}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+      {full && (
+        <li className={`enter ${stop}`}>
+          <span aria-hidden="true" className={`${dot} border-2 border-leaf bg-paper`} />
+          <h3 className={`${year} text-leaf`}>{t("Your project next")}</h3>
+          <div className="mt-1 lg:mt-0.5">
+            <p className="max-w-xl text-lg leading-snug">{t("Tell us about your land and what you want to grow.")}</p>
+            <a
+              href={whatsappLink("a project") ?? to("/contact")}
+              className="mt-4 inline-flex min-h-12 items-center rounded-md bg-leaf px-6 font-semibold text-white transition-colors hover:bg-leaf-dark"
+            >
+              {t("Ask us")}
+            </a>
+          </div>
+        </li>
+      )}
+    </ol>
   );
 }

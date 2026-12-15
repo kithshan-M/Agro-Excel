@@ -111,9 +111,18 @@ export function ProjectCard({
 
 /**
  * Card for a project without photos: the year, the kinds of work, then the facts.
- * It has no page of its own, so it is not a link.
+ * It has no page of its own, so it is not a link. On the roadmap the year is
+ * already beside it, so showYear is off there.
  */
-function TextCard({ project }: { project: Project }) {
+export function TextCard({
+  project,
+  showYear = true,
+  heading: Heading = "h3",
+}: {
+  project: Project;
+  showYear?: boolean;
+  heading?: "h3" | "h4";
+}) {
   const t = useT();
   // Without a title the places are the heading, so the facts name the districts instead.
   const facts = projectFacts(project, t)
@@ -126,16 +135,20 @@ function TextCard({ project }: { project: Project }) {
 
   return (
     <article className="flex h-full flex-col rounded-lg border border-line bg-white p-5 sm:p-6">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="rounded bg-film px-2.5 py-1 font-display text-lg leading-tight font-bold text-leaf-dark">
-          <span className="sr-only">{t("Finished")}: </span>
-          {project.year}
-        </p>
-        {project.kinds.length > 0 && <KindTags kinds={project.kinds} small />}
-      </div>
-      <h3 className="mt-4 text-xl leading-snug font-bold tracking-tight break-words">
+      {(showYear || project.kinds.length > 0) && (
+        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+          {showYear && (
+            <p className="rounded bg-film px-2.5 py-1 font-display text-lg leading-tight font-bold text-leaf-dark">
+              <span className="sr-only">{t("Finished")}: </span>
+              {project.year}
+            </p>
+          )}
+          {project.kinds.length > 0 && <KindTags kinds={project.kinds} small />}
+        </div>
+      )}
+      <Heading className="text-xl leading-snug font-bold tracking-tight break-words">
         {project.title ? t(project.title) : project.places}
-      </h3>
+      </Heading>
       {project.summary && <p className="mt-2 leading-relaxed text-muted">{t(project.summary)}</p>}
       <ul className="mt-4 grid gap-2">
         {facts.map(([name, value]) => (
