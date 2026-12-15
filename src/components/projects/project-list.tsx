@@ -3,7 +3,7 @@
 import { useHref, useT, useWhatsapp } from "@/i18n/context";
 import { useRef, useState } from "react";
 import { Container } from "@/components/ui/container";
-import { countProjects, districts, milestones, projectKinds, type Project } from "@/data/projects";
+import { countProjects, districts, milestones, projectKinds, type Project, type ProjectPhoto } from "@/data/projects";
 import { step } from "@/lib/motion";
 import { noFilter, setProjectFilter, useProjectFilter, type ProjectFilter } from "@/lib/project-filter";
 import { kindColours } from "./kind-tags";
@@ -14,15 +14,18 @@ import { ProjectPhotos } from "./project-photos";
 export const showProjectList = (behavior?: ScrollBehavior) =>
   document.getElementById("project-list")?.scrollIntoView({ behavior });
 
-export function FilteredProjects({ projects }: { projects: Project[] }) {
-  return <ProjectList projects={projects} filter={useProjectFilter()} />;
+export function FilteredProjects({ projects, photos }: { projects: Project[]; photos?: ProjectPhoto[] }) {
+  return <ProjectList projects={projects} photos={photos} filter={useProjectFilter()} />;
 }
 
 export function ProjectList({
   projects,
+  photos = [],
   filter = noFilter,
 }: {
   projects: Project[];
+  /** Photos of our work that belong to no project. */
+  photos?: ProjectPhoto[];
   filter?: ProjectFilter;
 }) {
   const t = useT();
@@ -154,7 +157,8 @@ export function ProjectList({
         {shown.length > 0 ? (
           <>
             <Roadmap key={title} projects={shown} full={!filtered} district={district} />
-            <ProjectPhotos key={`photos-${title}`} projects={shown} />
+            {/* Photos of no project show only while nothing is filtered. */}
+            <ProjectPhotos key={`photos-${title}`} projects={shown} general={filtered ? [] : photos} />
             <ProjectMap key={`map-${title}`} projects={shown} />
           </>
         ) : (

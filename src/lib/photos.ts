@@ -35,14 +35,14 @@ type Found = { photos: ProjectPhoto[]; before?: ProjectPhoto; after?: ProjectPho
  * The project photos admins keep in Sanity, by project. Saved for an hour at
  * most on the live site; saving in Sanity refreshes it sooner through the webhook.
  */
-async function getPhotos(): Promise<{ byProject: Record<string, Found>; text: PhotoText }> {
+async function getPhotos(): Promise<{ byProject: Record<string, Found>; general: ProjectPhoto[]; text: PhotoText }> {
   "use cache";
   // While testing with "npm run dev", a refresh fetches the latest photos in the background.
   if (process.env.NODE_ENV === "development") cacheLife({ stale: 300, revalidate: 1, expire: 3600 });
   else cacheLife("hours");
   cacheTag(photosTag);
 
-  if (!projectId) return { byProject: {}, text: {} };
+  if (!projectId) return { byProject: {}, general: [], text: {} };
 
   // A failure throws, so the last good photos stay on show (or the build stops).
   const url = `https://${projectId}.api.sanity.io/v2025-02-19/data/query/${dataset}?query=${encodeURIComponent(query)}`;
@@ -52,6 +52,8 @@ async function getPhotos(): Promise<{ byProject: Record<string, Found>; text: Ph
 
   const known = new Set(projects.map((project) => project.slug));
   const byProject: Record<string, Found> = {};
+  // Photos of our work that are not tied to one project.
+  const general: ProjectPhoto[] = [];
   const si: Record<string, string> = {};
   const ta: Record<string, string> = {};
   const add = (english?: string, sinhala?: string, tamil?: string) => {
@@ -61,30 +63,39 @@ async function getPhotos(): Promise<{ byProject: Record<string, Found>; text: Ph
   };
 
   for (const row of result) {
-    // Photos for a project that is no longer listed are left out.
-    if (!row.url || !row.project || !known.has(row.project)) continue;
+    if (!row.url) continue;
     const photo: ProjectPhoto = {
       file: `${row.url}?w=2000&fit=max&auto=format`,
       alt: row.alt || "",
       caption: row.caption || undefined,
     };
+    add(row.alt, row.altSi, row.altTa);
+    add(row.caption, row.captionSi, row.captionTa);
+    if (!row.project) {
+      general.push(photo);
+      continue;
+    }
+    // Photos for a project that is no longer listed are left out.
+    if (!known.has(row.project)) continue;
     const found = (byProject[row.project] ??= { photos: [] });
     if (row.role === "before") found.before ??= photo;
     else {
       if (row.role === "after") found.after ??= photo;
       found.photos.push(photo);
     }
-    add(row.alt, row.altSi, row.altTa);
-    add(row.caption, row.captionSi, row.captionTa);
   }
 
-  return { byProject, text: { si, ta } };
+  return { byProject, general, text: { si, ta } };
 }
 
-/** The projects with their photos from Sanity, and the translations of the photo texts. */
-export async function getProjectsWithPhotos(): Promise<{ projects: Project[]; text: PhotoText }> {
-  const { byProject, text } = await getPhotos();
+/**
+ * The projects with their photos from Sanity, the photos that belong to no project,
+ * and the translations of the photo texts.
+ */
+export async function getProjectsWithPhotos(): Promise<{ projects: Project[]; general: ProjectPhoto[]; text: PhotoText }> {
+  const { byProject, general, text } = await getPhotos();
   return {
+    general,
     text,
     projects: projects.map((project) => {
       const found = byProject[project.slug];

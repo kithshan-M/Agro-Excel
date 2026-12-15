@@ -27,10 +27,10 @@ export const projectPhoto = defineType({
     }),
     defineField({
       name: "project",
-      title: "Project",
+      title: "Project (optional)",
+      description: "Leave empty for a general photo of our work. It still shows in the Photos section.",
       type: "string",
       options: { list: projectChoices },
-      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "alt",
@@ -47,14 +47,14 @@ export const projectPhoto = defineType({
     defineField({
       name: "main",
       title: "Main photo of the project",
-      description: "Shown first, and on the project's card.",
+      description: "Only for photos of a project: shown first, and on the project's card.",
       type: "boolean",
       initialValue: false,
     }),
     defineField({
       name: "role",
       title: "Before and after",
-      description: "For a before and after slider, add one photo marked Before and one marked After, taken from the same spot.",
+      description: "Only for photos of a project. For a before and after slider, add one photo marked Before and one marked After, taken from the same spot.",
       type: "string",
       options: {
         list: [
@@ -79,7 +79,7 @@ export const projectPhoto = defineType({
     select: { alt: "alt", project: "project", media: "photo", main: "main", role: "role" },
     prepare: ({ alt, project, media, main, role }) => {
       const found = projects.find((each) => each.slug === project);
-      const name = found ? `${found.year} · ${found.title ?? placesOf(found)}` : "No project";
+      const name = found ? `${found.year} · ${found.title ?? placesOf(found)}` : "General photo";
       const marks = [main ? "Main" : "", role === "before" ? "Before" : role === "after" ? "After" : ""].filter(Boolean);
       return { title: alt || "Photo", subtitle: [name, ...marks].join(" · "), media };
     },

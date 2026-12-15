@@ -10,19 +10,22 @@ import { projectPhoto } from "@/lib/project-photo";
 /** Photos shown before "See all". */
 const first = 8;
 
-type Shot = { photo: ProjectPhoto; project: Project };
+type Shot = { photo: ProjectPhoto; project?: Project };
 
 /**
- * Every photo of the projects on show, in one grid, newest projects first. A photo
- * opens full screen, with the project it belongs to and a link to its page.
+ * Every photo in one grid: the ones of no project first, then the projects on show,
+ * newest first. A photo opens full screen, with its project and a link to it, if it has one.
  */
-export function ProjectPhotos({ projects }: { projects: Project[] }) {
+export function ProjectPhotos({ projects, general = [] }: { projects: Project[]; general?: ProjectPhoto[] }) {
   const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const [all, setAll] = useState(false);
   const [current, setCurrent] = useState(0);
   const [startX, setStartX] = useState<number | null>(null);
-  const shots: Shot[] = projects.flatMap((project) => (project.photos ?? []).map((photo) => ({ photo, project })));
+  const shots: Shot[] = [
+    ...general.map((photo) => ({ photo })),
+    ...projects.flatMap((project) => (project.photos ?? []).map((photo) => ({ photo, project }))),
+  ];
 
   useEffect(() => {
     // Leaving the page keeps it in memory, so close the viewer first.
@@ -53,7 +56,7 @@ export function ProjectPhotos({ projects }: { projects: Project[] }) {
         {t("Photos")}
       </h2>
       <p className="mt-2 max-w-2xl text-lg leading-relaxed text-muted">
-        {t("{count} photos from our projects. Choose one to see it larger.", { count: shots.length })}
+        {t("{count} photos of our work. Choose one to see it larger.", { count: shots.length })}
       </p>
 
       <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -76,11 +79,15 @@ export function ProjectPhotos({ projects }: { projects: Project[] }) {
               <span className="sr-only">
                 {t("Photo {count} of {total}: {text}", { count: index + 1, total: shots.length, text: t(photo.alt) })}.{" "}
               </span>
-              {/* The project under the photo, on a shade so it can always be read. */}
-              <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/85 to-transparent px-3 pt-8 pb-2.5 text-left text-white">
-                <span className="block text-sm leading-tight font-semibold sm:text-base">{name(project)}</span>
-                <span className="mt-0.5 block text-xs text-white/85 sm:text-sm">{project.year}</span>
-              </span>
+              {/* The project (or else the caption) under the photo, on a shade so it can always be read. */}
+              {(project || photo.caption) && (
+                <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/85 to-transparent px-3 pt-8 pb-2.5 text-left text-white">
+                  <span className="block text-sm leading-tight font-semibold sm:text-base">
+                    {project ? name(project) : t(photo.caption)}
+                  </span>
+                  {project && <span className="mt-0.5 block text-xs text-white/85 sm:text-sm">{project.year}</span>}
+                </span>
+              )}
             </button>
           </li>
         ))}
@@ -156,12 +163,14 @@ export function ProjectPhotos({ projects }: { projects: Project[] }) {
               </button>
               <div className="min-w-0 flex-1 text-center">
                 {(shot.photo.caption || shot.photo.alt) && <p className="leading-snug">{t(shot.photo.caption || shot.photo.alt)}</p>}
-                <p className="mt-1 text-sm text-white/80">
-                  {name(shot.project)} · {shot.project.year}{" "}
-                  <Link href={`/projects/${shot.project.slug}`} className="ml-1 font-semibold text-sun underline underline-offset-4">
-                    {t("View project")}
-                  </Link>
-                </p>
+                {shot.project && (
+                  <p className="mt-1 text-sm text-white/80">
+                    {name(shot.project)} · {shot.project.year}{" "}
+                    <Link href={`/projects/${shot.project.slug}`} className="ml-1 font-semibold text-sun underline underline-offset-4">
+                      {t("View project")}
+                    </Link>
+                  </p>
+                )}
               </div>
               <button
                 type="button"
