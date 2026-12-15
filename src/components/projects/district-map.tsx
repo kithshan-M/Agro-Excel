@@ -36,20 +36,22 @@ const places: Record<District, [number, number, number?]> = {
 
 type Counts = Record<string, number>;
 
-export function FilteredDistrictMap({ counts }: { counts: Counts }) {
-  return <DistrictMap counts={counts} filter={useProjectFilter()} />;
+export function FilteredDistrictMap({ counts, total }: { counts: Counts; total: number }) {
+  return <DistrictMap counts={counts} total={total} filter={useProjectFilter()} />;
 }
 
 export function DistrictMap({
   counts,
+  total,
   filter = noFilter,
 }: {
   counts: Counts;
+  /** Number of projects. One project can cover several districts. */
+  total: number;
   filter?: ProjectFilter;
 }) {
   const t = useT();
   const worked = Object.keys(counts).length;
-  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 
   return (
     <div role="group" aria-labelledby="district-map">

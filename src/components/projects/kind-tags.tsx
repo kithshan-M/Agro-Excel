@@ -6,8 +6,10 @@ import type { ProjectKind } from "@/data/projects";
 /** One colour per kind of work, shared by the tags and the filter buttons. */
 export const kindColours: Record<ProjectKind, { tag: string; dot: string }> = {
   Greenhouse: { tag: "bg-leaf text-white", dot: "bg-leaf" },
+  "Net house": { tag: "bg-[#7c3a20] text-white", dot: "bg-[#7c3a20]" },
+  "Rain shelter": { tag: "bg-[#b23320] text-white", dot: "bg-[#b23320]" },
   Irrigation: { tag: "bg-water text-white", dot: "bg-water" },
-  "Irrigation repair": { tag: "bg-sun text-ink", dot: "bg-sun" },
+  "Agro solar": { tag: "bg-sun text-ink", dot: "bg-sun" },
 };
 
 export function KindTags({ kinds, small = false }: { kinds: ProjectKind[]; small?: boolean }) {

@@ -35,7 +35,7 @@ export function PreviewRow({
         {/* Short rows on phones, so all of them show without swiping. */}
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {found.map((project, index) => {
-            const wide = found.length === 1;
+            const wide = found.length === 1 && Boolean(project.photos?.length);
             return (
               <Reveal as="li" key={project.slug} index={index} className={`reveal-up ${wide ? "sm:col-span-full" : ""}`}>
                 <ProjectCard project={project} wide={wide} rowOnPhones />

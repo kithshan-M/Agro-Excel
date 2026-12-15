@@ -1,15 +1,17 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { langs, localHref, type Lang } from "@/i18n/translate";
-import { projects, shownLinks } from "@/lib/projects";
+import { getProjectsWithPhotos } from "@/lib/photos";
+import { hasPage, shownLinks } from "@/lib/projects";
 
 const url = (lang: Lang, path: string) => new URL(localHref(lang, path), siteConfig.url).toString();
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { projects } = await getProjectsWithPhotos();
   const paths = [
     "/",
     ...shownLinks.map((link) => link.href),
-    ...projects.map((project) => `/projects/${project.slug}`),
+    ...projects.filter(hasPage).map((project) => `/projects/${project.slug}`),
   ];
   return paths.flatMap((path) =>
     langs.map((lang) => ({

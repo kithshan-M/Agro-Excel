@@ -1,5 +1,5 @@
 // Heading of the projects page.
 export const projectsIntro = {
   title: "Completed projects",
-  text: "See what we have built and repaired, where it is and how we did it.",
+  text: "Greenhouses, net houses, rain shelters and irrigation systems we have built across Sri Lanka since 1998.",
 };

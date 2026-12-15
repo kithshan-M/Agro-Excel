@@ -23,6 +23,8 @@ export default defineConfig({
                   .schemaType("seed")
                   .filter('_type == "seed" && inStock == false'),
               ),
+            S.divider(),
+            S.documentTypeListItem("projectPhoto").title("Project photos"),
           ]),
     }),
     // Lets developers try queries. Admins can ignore it.

@@ -38,7 +38,7 @@ export function IrrigationView() {
         <SystemPicker />
         <CareSchedule />
         <BuildSteps id="irrigation-process" steps={service.points} />
-        <ProjectPreview title="Irrigation projects" kinds={["Irrigation", "Irrigation repair"]} />
+        <ProjectPreview title="Irrigation projects" kinds={["Irrigation"]} />
         <IrrigationForm />
         <QuestionList
           id="irrigation-questions"

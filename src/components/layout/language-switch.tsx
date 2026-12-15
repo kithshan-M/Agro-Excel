@@ -20,24 +20,30 @@ const looks = {
   header: {
     button: "px-2 text-leaf-dark hover:bg-film max-[30rem]:px-1.5 max-[25rem]:gap-1 max-[25rem]:px-1",
     open: "bg-film",
-    list: "top-full right-0 mt-1.5",
+    list: "top-full mt-1.5",
+    side: "right",
     shift: "-translate-y-1",
   },
   // The phone menu: roomy, and opens upwards so it is never cut off at the bottom.
   menu: {
     button: "px-3 text-lg text-leaf hover:bg-film",
     open: "bg-film",
-    list: "bottom-full left-0 mb-1.5",
+    list: "bottom-full mb-1.5",
+    side: "left",
     shift: "translate-y-1",
   },
   // The dark footer at the very end of the page, so the list opens upwards.
   footer: {
     button: "-ml-2 px-2 text-white hover:bg-white/10",
     open: "bg-white/10",
-    list: "bottom-full left-0 mb-1.5",
+    list: "bottom-full mb-1.5",
+    side: "left",
     shift: "translate-y-1",
   },
-};
+} as const;
+
+/** Width of the list, as min-w-44, for checking that it fits on the screen. */
+const listWidth = 176;
 
 /** One button showing the language in use, opening a list of all of them. */
 export function LanguageMenu({
@@ -51,6 +57,8 @@ export function LanguageMenu({
   const lang = useLang();
   const path = usePath();
   const [open, setOpen] = useState(false);
+  // The edge of the button the list lines up with. It swaps when the list would not fit.
+  const [side, setSide] = useState<"left" | "right">(looks[place].side);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const listId = useId();
@@ -93,7 +101,16 @@ export function LanguageMenu({
         aria-expanded={open}
         aria-controls={listId}
         aria-label={`${t("Language")}: ${langNames[lang]}`}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (!open && box.current) {
+            const { left, right } = box.current.getBoundingClientRect();
+            const fitsLeft = left + listWidth <= window.innerWidth - 8;
+            const fitsRight = right - listWidth >= 8;
+            const preferred = look.side;
+            setSide(preferred === "left" ? (fitsLeft || !fitsRight ? "left" : "right") : fitsRight || !fitsLeft ? "right" : "left");
+          }
+          setOpen(!open);
+        }}
         className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md font-semibold whitespace-nowrap transition-colors ${look.button} ${open ? look.open : ""}`}
       >
         <svg
@@ -123,7 +140,9 @@ export function LanguageMenu({
 
       <ul
         id={listId}
-        className={`absolute z-20 min-w-44 rounded-lg border border-line bg-white p-1.5 text-base shadow-lg transition duration-150 motion-reduce:transition-none ${look.list} ${open ? "visible translate-y-0 opacity-100" : `invisible opacity-0 ${look.shift}`}`}
+        // Closed, it lines up with the right edge, so on a narrow screen it never sticks
+        // out past the right side and makes the page wider.
+        className={`absolute z-20 min-w-44 rounded-lg border border-line bg-white p-1.5 text-base shadow-lg transition duration-150 motion-reduce:transition-none ${look.list} ${open && side === "left" ? "left-0" : "right-0"} ${open ? "visible translate-y-0 opacity-100" : `invisible opacity-0 ${look.shift}`}`}
       >
         {langs.map((each) => {
           const current = each === lang;

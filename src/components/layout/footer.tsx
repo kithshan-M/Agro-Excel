@@ -7,7 +7,6 @@ import { SectionLink } from "@/components/ui/section-link";
 import { siteConfig } from "@/config/site";
 import { quickLinks, serviceNav } from "@/data/navigation";
 import { LanguageMenu } from "./language-switch";
-import { BackToTop } from "./back-to-top";
 import { FooterSkyline } from "./footer-skyline";
 import { Logo } from "./logo";
 
@@ -84,9 +83,6 @@ export function Footer({ hasProjects }: { hasProjects: boolean }) {
             )}
             <li>
               <LanguageMenu place="footer" />
-            </li>
-            <li>
-              <BackToTop />
             </li>
           </ul>
         </Container>
