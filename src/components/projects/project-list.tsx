@@ -1,6 +1,7 @@
 "use client";
 
 import { useHref, useT, useWhatsapp } from "@/i18n/context";
+import { useRef, useState } from "react";
 import { Container } from "@/components/ui/container";
 import { countProjects, districts, milestones, projectKinds, type Project } from "@/data/projects";
 import { step } from "@/lib/motion";
@@ -184,15 +185,20 @@ const span = (year: string) => {
   return [start, end];
 };
 
+/** Newest stops shown before "Show earlier years", when nothing is filtered. */
+const recent = 6;
+
 /**
  * The projects as a journey, newest first: one stop per year or period, with its
- * projects beside it. Unfiltered, it starts with an invitation to be next and
- * ends with how it all began.
+ * projects beside it. Unfiltered, it starts with an invitation to be next, shows
+ * the recent years and folds the earlier ones, ending with how it all began.
  */
 function Roadmap({ projects, full, district }: { projects: Project[]; full: boolean; district: ProjectFilter["district"] }) {
   const t = useT();
   const to = useHref();
   const whatsappLink = useWhatsapp();
+  const [open, setOpen] = useState(false);
+  const firstEarlier = useRef<HTMLHeadingElement>(null);
 
   const periods: { year: string; projects: Project[] }[] = [];
   for (const project of [...projects].sort((a, b) => {
@@ -205,12 +211,72 @@ function Roadmap({ projects, full, district }: { projects: Project[]; full: bool
     else periods.push({ year: project.year, projects: [project] });
   }
 
+  // Filtered lists are short, so only the full roadmap folds.
+  const folds = full && periods.length > recent + 2;
+  const folded = folds && !open;
+  const earlier = folds ? periods.slice(recent) : [];
+  const earliest = span(milestones[0]?.year ?? earlier[earlier.length - 1]?.year ?? "")[0];
+  const earlierYears = earlier.length > 0 ? `${earliest}–${span(earlier[0].year)[1]}` : "";
+
+  function unfold() {
+    setOpen(true);
+    // Keyboard and screen reader users carry on from the first year that appeared.
+    requestAnimationFrame(() => firstEarlier.current?.focus());
+  }
+
   // The line runs down the left on phones, and between the years and the projects on large screens.
   // The last stop hides the line below its dot, so the road ends there.
+  const end =
+    "after:absolute after:top-[1.375rem] after:bottom-0 after:left-[0.6875rem] after:w-0.5 after:bg-paper lg:after:left-[calc(9rem+1.5rem-1px)]";
   const stop =
     "relative pb-10 pl-10 last:pb-0 last:after:absolute last:after:top-[1.375rem] last:after:bottom-0 last:after:left-[0.6875rem] last:after:w-0.5 last:after:bg-paper lg:grid lg:grid-cols-[9rem_1fr] lg:gap-x-12 lg:pl-0 lg:last:after:left-[calc(9rem+1.5rem-1px)]";
   const dot = "absolute top-1.5 left-1 size-4 rounded-full ring-4 ring-paper lg:left-[calc(9rem+1.5rem-0.5rem)]";
+  // The newest stop has a bigger dot, centred on the same line.
+  const bigDot = "absolute top-1 left-0.5 size-5 rounded-full ring-4 ring-paper lg:left-[calc(9rem+1.5rem-0.625rem)]";
   const year = "font-display text-2xl leading-tight font-bold tracking-tight lg:text-right";
+
+  const periodStop = (period: (typeof periods)[number], index: number) => {
+    const newest = index === 0;
+    const single = period.projects.length === 1;
+    const count = countProjects(period.projects, district);
+    return (
+      <li
+        key={period.year}
+        hidden={folded && index >= recent}
+        style={step(Math.min(index + 1, 4))}
+        className={`enter ${stop}`}
+      >
+        <span aria-hidden="true" className={newest ? `${bigDot} bg-leaf ring-leaf/25` : `${dot} bg-leaf`} />
+        <h3
+          ref={folds && index === recent ? firstEarlier : undefined}
+          tabIndex={folds && index === recent ? -1 : undefined}
+          className={`${year} outline-none lg:sticky lg:top-[calc(var(--header-offset,0px)+5.5rem)] lg:self-start`}
+        >
+          {period.year}
+          <span className="mt-0.5 block font-sans text-sm font-normal tracking-normal text-muted">
+            {t(count === 1 ? "{count} project" : "{count} projects", { count })}
+          </span>
+          {newest && (
+            <span className="mt-1.5 inline-block rounded bg-sun px-2 py-0.5 font-sans text-xs font-bold tracking-normal text-ink">
+              {t("Latest")}
+            </span>
+          )}
+        </h3>
+        {/* A year with one project gets one wide card, with its facts side by side. */}
+        <ul className={`mt-3 grid gap-4 lg:mt-0 ${single ? "" : "sm:grid-cols-2 xl:grid-cols-3"}`}>
+          {period.projects.map((project) => (
+            <li key={project.slug}>
+              {project.photos?.length ? (
+                <ProjectCard project={project} />
+              ) : (
+                <TextCard project={project} showYear={false} heading="h4" wide={single} />
+              )}
+            </li>
+          ))}
+        </ul>
+      </li>
+    );
+  };
 
   return (
     <ol className="relative mt-8 before:absolute before:top-3 before:bottom-3 before:left-[0.6875rem] before:w-0.5 before:bg-line lg:before:left-[calc(9rem+1.5rem-1px)]">
@@ -229,33 +295,34 @@ function Roadmap({ projects, full, district }: { projects: Project[]; full: bool
           </div>
         </li>
       )}
-      {periods.map((period, index) => (
-        <li key={period.year} style={step(Math.min(index + 1, 4))} className={`enter ${stop}`}>
-          <span aria-hidden="true" className={`${dot} bg-leaf`} />
-          <h3 className={`${year} lg:sticky lg:top-[calc(var(--header-offset,0px)+5.5rem)] lg:self-start`}>
-            {period.year}
-            <span className="mt-0.5 block font-sans text-sm font-normal tracking-normal text-muted">
-              {t(countProjects(period.projects, district) === 1 ? "{count} project" : "{count} projects", {
-                count: countProjects(period.projects, district),
-              })}
-            </span>
-          </h3>
-          <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:mt-0 xl:grid-cols-3">
-            {period.projects.map((project) => (
-              <li key={project.slug}>
-                {project.photos?.length ? (
-                  <ProjectCard project={project} />
-                ) : (
-                  <TextCard project={project} showYear={false} heading="h4" />
-                )}
-              </li>
-            ))}
-          </ul>
+      {periods.slice(0, folds ? recent : undefined).map(periodStop)}
+      {folded && (
+        // Ends the line while the earlier years are folded away.
+        <li className={`${stop} pb-0 ${end}`}>
+          <span aria-hidden="true" className={`${dot} border-2 border-dashed border-leaf bg-paper`} />
+          <p className="text-sm text-muted lg:pt-1 lg:text-right">
+            {t("{count} projects", { count: countProjects(earlier.flatMap((period) => period.projects)) })}
+          </p>
+          <div className="mt-2 lg:mt-0">
+            <button
+              type="button"
+              aria-expanded={false}
+              onClick={unfold}
+              className="inline-flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-md border border-leaf bg-white px-5 py-2 text-left leading-snug font-semibold text-leaf transition-colors hover:bg-film max-sm:w-full"
+            >
+              {t("Show earlier years ({years})", { years: earlierYears })}
+              <svg viewBox="0 0 20 20" aria-hidden="true" className="size-4 shrink-0 fill-none stroke-current stroke-[2.5]">
+                <path d="m5 8 5 5 5-5" />
+              </svg>
+            </button>
+          </div>
         </li>
-      ))}
+      )}
+      {/* Earlier years stay in the page while folded, for search engines and find in page. */}
+      {earlier.map((period, index) => periodStop(period, index + recent))}
       {full &&
         [...milestones].reverse().map((item) => (
-          <li key={item.year} className={`enter ${stop}`}>
+          <li key={item.year} hidden={folded} className={`enter ${stop}`}>
             <span aria-hidden="true" className={`${dot} bg-sun`} />
             <h3 className={year}>{item.year}</h3>
             <p className="mt-1 max-w-xl text-lg leading-snug lg:mt-0.5">{t(item.text)}</p>

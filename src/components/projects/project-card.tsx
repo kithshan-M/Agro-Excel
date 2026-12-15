@@ -118,10 +118,13 @@ export function TextCard({
   project,
   showYear = true,
   heading: Heading = "h3",
+  wide = false,
 }: {
   project: Project;
   showYear?: boolean;
   heading?: "h3" | "h4";
+  /** Full width, with the facts side by side from tablets up. */
+  wide?: boolean;
 }) {
   const t = useT();
   // Without a title the places are the heading, so the facts name the districts instead.
@@ -150,7 +153,7 @@ export function TextCard({
         {project.title ? t(project.title) : placesOf(project)}
       </Heading>
       {project.summary && <p className="mt-2 leading-relaxed text-muted">{t(project.summary)}</p>}
-      <ul className="mt-4 grid gap-2">
+      <ul className={`mt-4 grid gap-2 ${wide ? "sm:flex sm:flex-wrap sm:gap-x-7" : ""}`}>
         {facts.map(([name, value]) => (
           <li key={name} className="flex min-w-0 items-start gap-2">
             <FactIcon name={name} />

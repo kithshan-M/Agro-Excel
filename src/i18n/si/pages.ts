@@ -128,6 +128,8 @@ export const pages: Record<string, string> = {
   "All projects": "සියලු ව්‍යාපෘති",
   "Our journey since 1995": "1995 සිට අපගේ ගමන",
   "Your project next": "ඊළඟට ඔබේ ව්‍යාපෘතිය",
+  Latest: "නවතම",
+  "Show earlier years ({years})": "පෙර වසර පෙන්වන්න ({years})",
   "Kind of work": "වැඩ වර්ගය",
   District: "දිස්ත්‍රික්කය",
   "All districts": "සියලු දිස්ත්‍රික්ක",
