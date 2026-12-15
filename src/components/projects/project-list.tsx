@@ -9,6 +9,7 @@ import { noFilter, setProjectFilter, useProjectFilter, type ProjectFilter } from
 import { kindColours } from "./kind-tags";
 import { ProjectCard, TextCard } from "./project-card";
 import { ProjectMap } from "./project-map";
+import { ProjectPhotos } from "./project-photos";
 
 export const showProjectList = (behavior?: ScrollBehavior) =>
   document.getElementById("project-list")?.scrollIntoView({ behavior });
@@ -153,6 +154,7 @@ export function ProjectList({
         {shown.length > 0 ? (
           <>
             <Roadmap key={title} projects={shown} full={!filtered} district={district} />
+            <ProjectPhotos key={`photos-${title}`} projects={shown} />
             <ProjectMap key={`map-${title}`} projects={shown} />
           </>
         ) : (

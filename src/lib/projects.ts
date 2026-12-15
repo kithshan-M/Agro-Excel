@@ -9,9 +9,6 @@ export const hasProjects = projects.length > 0;
 /** Only projects with photos get a page of their own. */
 export const hasPage = (project: Project) => (project.photos?.length ?? 0) > 0;
 
-/** Projects with a page of their own. */
-export const projectPages = projects.filter(hasPage);
-
 /** Menu without the projects page while there are no projects. */
 export const shownLinks = navLinks.filter(
   (link) => hasProjects || link.href !== "/projects",

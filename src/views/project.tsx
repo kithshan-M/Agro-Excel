@@ -1,27 +1,39 @@
 import { notFound } from "next/navigation";
 import { ProjectDetail } from "@/components/projects/project-detail";
 import { placesOf, type Project } from "@/data/projects";
+import { MoreText } from "@/i18n/context";
 import type { Lang } from "@/i18n/translate";
 import { pageMeta } from "@/i18n/meta";
 import { checkProjects } from "@/lib/check-projects";
+import { getProjectsWithPhotos } from "@/lib/photos";
 import { projectPhoto } from "@/lib/project-photo";
-import { projectPages, projects } from "@/lib/projects";
+import { hasPage } from "@/lib/projects";
 
 type Params = Promise<{ slug: string }>;
 
-export function projectParams() {
+/** Projects with photos, each with a page of its own, and the photo texts. */
+async function pages() {
+  const { projects, text } = await getProjectsWithPhotos();
+  return { pages: projects.filter(hasPage), text };
+}
+
+export async function projectParams() {
+  const { projects } = await getProjectsWithPhotos();
   checkProjects(projects);
+  const { pages: found } = await pages();
   // Next needs at least one address, so an empty list gives one that is not found.
-  return projectPages.length > 0 ? projectPages.map(({ slug }) => ({ slug })) : [{ slug: "none" }];
+  // Pages for photos added later are made on their first visit.
+  return found.length > 0 ? found.map(({ slug }) => ({ slug })) : [{ slug: "none" }];
 }
 
 const find = async (params: Params) => {
   const { slug } = await params;
-  return projectPages.find((project) => project.slug === slug);
+  const { pages: found, text } = await pages();
+  return { project: found.find((project) => project.slug === slug), found, text };
 };
 
 export async function projectMeta(lang: Lang, params: Params) {
-  const project = await find(params);
+  const { project } = await find(params);
   if (!project) return {};
 
   const photo = projectPhoto(project.photos![0]);
@@ -37,26 +49,21 @@ export async function projectMeta(lang: Lang, params: Params) {
 }
 
 export async function ProjectView({ params }: { params: Params }) {
-  const project = await find(params);
+  const { project, found, text } = await find(params);
   if (!project) notFound();
 
   const others = [
-    ...projectPages.filter((other) => sharesKind(other, project)),
-    ...projectPages.filter((other) => !sharesKind(other, project)),
+    ...found.filter((other) => sharesKind(other, project)),
+    ...found.filter((other) => !sharesKind(other, project)),
   ]
     .filter((other) => other !== project)
     .slice(0, 3);
-  const place = projectPages.indexOf(project);
+  const place = found.indexOf(project);
 
   return (
-    <>
-      <ProjectDetail
-        project={project}
-        previous={projectPages[place - 1]}
-        next={projectPages[place + 1]}
-        others={others}
-      />
-    </>
+    <MoreText text={text}>
+      <ProjectDetail project={project} previous={found[place - 1]} next={found[place + 1]} others={others} />
+    </MoreText>
   );
 }
 

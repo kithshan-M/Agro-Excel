@@ -22,6 +22,8 @@ export function checkProjects(projects: Project[]) {
     const { compare } = project;
     for (const photo of [...(project.photos ?? []), ...(compare ? [compare.before, compare.after] : [])]) {
       const { src } = projectPhoto(photo);
+      // Photos from Sanity are checked by Sanity.
+      if (src.startsWith("https:")) continue;
       if (!existsSync(join(process.cwd(), "public", `.${src}`))) {
         throw new Error(`${where}: photo not found at public${src}.`);
       }

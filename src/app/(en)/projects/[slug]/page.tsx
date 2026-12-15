@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { ProjectView, projectMeta, projectParams } from "@/views/project";
 
-// Every project is built ahead of time, so there is nothing to wait for.
+// Projects with photos are built ahead of time; ones that get photos later are made on
+// their first visit, so there is nothing to show while waiting.
 export const instant = false;
 
 export const generateStaticParams = () => projectParams();
