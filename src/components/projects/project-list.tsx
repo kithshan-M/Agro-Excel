@@ -178,9 +178,9 @@ const span = (year: string) => {
 };
 
 /**
- * The projects as a journey, oldest first: one stop per year or period, with its
- * projects beside it. Unfiltered, it starts with how it all began and ends with
- * an invitation to be next.
+ * The projects as a journey, newest first: one stop per year or period, with its
+ * projects beside it. Unfiltered, it starts with an invitation to be next and
+ * ends with how it all began.
  */
 function Roadmap({ projects, full }: { projects: Project[]; full: boolean }) {
   const t = useT();
@@ -191,7 +191,7 @@ function Roadmap({ projects, full }: { projects: Project[]; full: boolean }) {
   for (const project of [...projects].sort((a, b) => {
     const [aStart, aEnd] = span(a.year);
     const [bStart, bEnd] = span(b.year);
-    return aStart - bStart || aEnd - bEnd;
+    return bEnd - aEnd || bStart - aStart;
   })) {
     const last = periods[periods.length - 1];
     if (last?.year === project.year) last.projects.push(project);
@@ -201,22 +201,29 @@ function Roadmap({ projects, full }: { projects: Project[]; full: boolean }) {
   // The line runs down the left on phones, and between the years and the projects on large screens.
   // The last stop hides the line below its dot, so the road ends there.
   const stop =
-    "relative pb-10 pl-10 last:pb-0 last:after:absolute last:after:top-5 last:after:bottom-0 last:after:left-[0.6875rem] last:after:w-0.5 last:after:bg-paper lg:grid lg:grid-cols-[9rem_1fr] lg:gap-x-12 lg:pl-0 lg:last:after:left-[calc(9rem+1.5rem-1px)]";
+    "relative pb-10 pl-10 last:pb-0 last:after:absolute last:after:top-[1.375rem] last:after:bottom-0 last:after:left-[0.6875rem] last:after:w-0.5 last:after:bg-paper lg:grid lg:grid-cols-[9rem_1fr] lg:gap-x-12 lg:pl-0 lg:last:after:left-[calc(9rem+1.5rem-1px)]";
   const dot = "absolute top-1.5 left-1 size-4 rounded-full ring-4 ring-paper lg:left-[calc(9rem+1.5rem-0.5rem)]";
   const year = "font-display text-2xl leading-tight font-bold tracking-tight lg:text-right";
 
   return (
     <ol className="relative mt-8 before:absolute before:top-3 before:bottom-3 before:left-[0.6875rem] before:w-0.5 before:bg-line lg:before:left-[calc(9rem+1.5rem-1px)]">
-      {full &&
-        milestones.map((item, index) => (
-          <li key={item.year} style={step(index)} className={`enter ${stop}`}>
-            <span aria-hidden="true" className={`${dot} bg-sun`} />
-            <h3 className={year}>{item.year}</h3>
-            <p className="mt-1 max-w-xl text-lg leading-snug lg:mt-0.5">{t(item.text)}</p>
-          </li>
-        ))}
+      {full && (
+        <li className={`enter ${stop}`}>
+          <span aria-hidden="true" className={`${dot} border-2 border-leaf bg-paper`} />
+          <h3 className={`${year} text-leaf`}>{t("Your project next")}</h3>
+          <div className="mt-1 lg:mt-0.5">
+            <p className="max-w-xl text-lg leading-snug">{t("Tell us about your land and what you want to grow.")}</p>
+            <a
+              href={whatsappLink("a project") ?? to("/contact")}
+              className="mt-4 inline-flex min-h-12 items-center rounded-md bg-leaf px-6 font-semibold text-white transition-colors hover:bg-leaf-dark"
+            >
+              {t("Ask us")}
+            </a>
+          </div>
+        </li>
+      )}
       {periods.map((period, index) => (
-        <li key={period.year} style={step(Math.min(index, 4))} className={`enter ${stop}`}>
+        <li key={period.year} style={step(Math.min(index + 1, 4))} className={`enter ${stop}`}>
           <span aria-hidden="true" className={`${dot} bg-leaf`} />
           <h3 className={`${year} lg:sticky lg:top-[calc(var(--header-offset,0px)+5.5rem)] lg:self-start`}>
             {period.year}
@@ -239,21 +246,14 @@ function Roadmap({ projects, full }: { projects: Project[]; full: boolean }) {
           </ul>
         </li>
       ))}
-      {full && (
-        <li className={`enter ${stop}`}>
-          <span aria-hidden="true" className={`${dot} border-2 border-leaf bg-paper`} />
-          <h3 className={`${year} text-leaf`}>{t("Your project next")}</h3>
-          <div className="mt-1 lg:mt-0.5">
-            <p className="max-w-xl text-lg leading-snug">{t("Tell us about your land and what you want to grow.")}</p>
-            <a
-              href={whatsappLink("a project") ?? to("/contact")}
-              className="mt-4 inline-flex min-h-12 items-center rounded-md bg-leaf px-6 font-semibold text-white transition-colors hover:bg-leaf-dark"
-            >
-              {t("Ask us")}
-            </a>
-          </div>
-        </li>
-      )}
+      {full &&
+        [...milestones].reverse().map((item) => (
+          <li key={item.year} className={`enter ${stop}`}>
+            <span aria-hidden="true" className={`${dot} bg-sun`} />
+            <h3 className={year}>{item.year}</h3>
+            <p className="mt-1 max-w-xl text-lg leading-snug lg:mt-0.5">{t(item.text)}</p>
+          </li>
+        ))}
     </ol>
   );
 }
