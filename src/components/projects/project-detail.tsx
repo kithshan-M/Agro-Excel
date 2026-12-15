@@ -31,7 +31,8 @@ export function ProjectDetail({
 }) {
   const t = useT();
   const to = useHref();
-  const vars = { title: t(project.title) };
+  const name = project.title ? t(project.title) : (project.places ?? project.year);
+  const vars = { title: name };
   const link = useWhatsapp()(topic, vars);
 
   return (
@@ -46,7 +47,7 @@ export function ProjectDetail({
               <Arrow back />
               {t("All projects")}
             </Link>
-            <ShareButton title={t(project.title)} />
+            <ShareButton title={name} />
           </div>
           <div className="mt-4 mb-6 md:mb-8">
             <div className="enter">
@@ -56,15 +57,19 @@ export function ProjectDetail({
               className="enter mt-3 max-w-3xl text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl"
               style={step(1)}
             >
-              {t(project.title)}
+              {name}
             </h1>
           </div>
-          <div className="enter" style={step(2)}>
-            <Gallery photos={project.photos} />
-          </div>
+          {project.photos && project.photos.length > 0 && (
+            <div className="enter" style={step(2)}>
+              <Gallery photos={project.photos} />
+            </div>
+          )}
 
           <div className="mt-8 grid gap-x-14 gap-y-10 md:mt-12 lg:grid-cols-[1fr_22rem] lg:grid-rows-[auto_1fr]">
-            <p className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">{t(project.summary)}</p>
+            {project.summary && (
+              <p className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">{t(project.summary)}</p>
+            )}
             <aside aria-label={t("About this project")} className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
               <div className="rounded-lg border border-line bg-white p-6 lg:sticky lg:top-24">
                 <dl>
@@ -197,7 +202,7 @@ function Step({ project, label, back = false }: { project: Project; label: strin
         {!back && <Arrow />}
       </span>
       <span className="mt-1 block text-lg font-semibold transition-colors group-hover:text-leaf">
-        {t(project.title)}
+        {project.title ? t(project.title) : (project.places ?? project.year)}
       </span>
     </Link>
   );

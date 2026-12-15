@@ -6,6 +6,7 @@ const icons = {
   Size: "M3 8V3h5M17 12v5h-5M3 3l5.5 5.5M17 17l-5.5-5.5",
   Crop: "M10 18V9m0 3C5.500 12 3.500 9.500 3.500 6 8 6 10 8.500 10 12Zm0-2c0-4 2.300-6.500 6.500-6.500C16.500 7.500 14.500 10 10 10Z",
   Finished: "M3 5.500h14V17H3V5.500Zm0 4h14M7 3v4m6-4v4",
+  Client: "M3 17V8l7-4 7 4v9M7.500 17v-5h5v5M3 17h14",
 };
 
 export type FactName = keyof typeof icons;
@@ -13,7 +14,9 @@ export type FactName = keyof typeof icons;
 export const projectFacts = (project: Project, t: T) =>
   (
     [
-      ["Place", project.town ? `${t(project.town)}, ${t(project.district)}` : t(project.district)],
+      // Place names stay as written; district names are translated.
+      ["Place", project.places ?? project.districts.map((district) => t(district)).join(", ")],
+      ["Client", project.client],
       ["Size", project.size],
       ["Crop", project.crop],
       ["Finished", project.year],

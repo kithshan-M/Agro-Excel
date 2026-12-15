@@ -25,6 +25,8 @@ export function ProjectCard({
 }) {
   const t = useT();
   const row = rowOnPhones && !wide;
+  const photo = project.photos?.[0];
+  if (!photo) return <TextCard project={project} />;
   return (
     <article
       className={`group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white transition-[border-color,box-shadow] duration-300 focus-within:border-leaf hover:border-leaf hover:shadow-[0_8px_28px_rgb(19_37_29/0.12)] ${wide ? "lg:grid lg:grid-cols-[1.55fr_1fr]" : ""} ${row ? "max-sm:flex-row" : ""}`}
@@ -33,7 +35,7 @@ export function ProjectCard({
         className={`relative overflow-hidden bg-film ${wide ? "aspect-[4/3] sm:aspect-[16/9] lg:aspect-auto lg:min-h-104" : "aspect-[4/3]"} ${row ? "max-sm:aspect-auto max-sm:min-h-36 max-sm:w-[36%] max-sm:shrink-0" : ""}`}
       >
         <Image
-          {...projectPhoto(project.photos[0])}
+          {...projectPhoto(photo)}
           alt=""
           fill
           loading={wide ? "eager" : "lazy"}
@@ -43,10 +45,10 @@ export function ProjectCard({
         <div className={`absolute top-3 left-3 ${row ? "max-sm:hidden" : ""}`}>
           <KindTags kinds={project.kinds} />
         </div>
-        {(project.photos.length > 1 || project.compare) && (
+        {(project.photos!.length > 1 || project.compare) && (
           <ul className={`absolute right-3 bottom-3 flex gap-2 ${row ? "max-sm:hidden" : ""}`}>
             {project.compare && <li className={badge}>{t("Before and after")}</li>}
-            {project.photos.length > 1 && <li className={badge}>{t("{count} photos", { count: project.photos.length })}</li>}
+            {project.photos!.length > 1 && <li className={badge}>{t("{count} photos", { count: project.photos!.length })}</li>}
           </ul>
         )}
       </div>
@@ -65,7 +67,7 @@ export function ProjectCard({
             href={`/projects/${project.slug}`}
             className="transition-colors after:absolute after:inset-0 group-hover:text-leaf"
           >
-            {t(project.title)}
+            {t(project.title ?? project.places)}
           </Link>
         </h3>
         <p
@@ -75,7 +77,7 @@ export function ProjectCard({
               : `mt-2 line-clamp-2 leading-relaxed text-muted ${row ? "max-sm:hidden" : ""}`
           }
         >
-          {t(project.summary)}
+          {t(project.summary ?? "")}
         </p>
         <ul
           className={`flex flex-wrap gap-x-5 gap-y-2 ${wide ? "mt-5" : "mt-3 mb-5"} ${row ? "max-sm:mt-2 max-sm:mb-3 max-sm:gap-x-3 max-sm:gap-y-1 max-sm:text-sm" : ""}`}
@@ -103,6 +105,49 @@ export function ProjectCard({
           </svg>
         </p>
       </div>
+    </article>
+  );
+}
+
+/**
+ * Card for a project without photos: the year, the kinds of work, then the facts.
+ * It has no page of its own, so it is not a link.
+ */
+function TextCard({ project }: { project: Project }) {
+  const t = useT();
+  // Without a title the places are the heading, so the facts name the districts instead.
+  const facts = projectFacts(project, t)
+    .filter(([name]) => name !== "Finished")
+    .map(([name, value]): [typeof name, string] =>
+      name === "Place" && !project.title
+        ? [name, project.districts.map((district) => t(district)).join(", ")]
+        : [name, value],
+    );
+
+  return (
+    <article className="flex h-full flex-col rounded-lg border border-line bg-white p-5 sm:p-6">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <p className="rounded bg-film px-2.5 py-1 font-display text-lg leading-tight font-bold text-leaf-dark">
+          <span className="sr-only">{t("Finished")}: </span>
+          {project.year}
+        </p>
+        {project.kinds.length > 0 && <KindTags kinds={project.kinds} small />}
+      </div>
+      <h3 className="mt-4 text-xl leading-snug font-bold tracking-tight break-words">
+        {project.title ? t(project.title) : project.places}
+      </h3>
+      {project.summary && <p className="mt-2 leading-relaxed text-muted">{t(project.summary)}</p>}
+      <ul className="mt-4 grid gap-2">
+        {facts.map(([name, value]) => (
+          <li key={name} className="flex min-w-0 items-start gap-2">
+            <FactIcon name={name} />
+            <span className="min-w-0 break-words">
+              <span className="sr-only">{t(name)}: </span>
+              {t(value)}
+            </span>
+          </li>
+        ))}
+      </ul>
     </article>
   );
 }

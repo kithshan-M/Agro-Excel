@@ -2,7 +2,7 @@
 
 import { useHref, useT, useWhatsapp } from "@/i18n/context";
 import { Container } from "@/components/ui/container";
-import { districts, projectKinds, type Project } from "@/data/projects";
+import { districts, projectKinds, type District, type Project } from "@/data/projects";
 import { step } from "@/lib/motion";
 import { noFilter, setProjectFilter, useProjectFilter, type ProjectFilter } from "@/lib/project-filter";
 import { kindColours } from "./kind-tags";
@@ -29,12 +29,12 @@ export function ProjectList({
   const kinds = projectKinds.filter((name) =>
     projects.some((project) => project.kinds.includes(name)),
   );
-  const inDistrict = projects.filter((project) => !district || project.district === district);
+  const inDistrict = projects.filter((project) => !district || project.districts.includes(district));
   const shown = inDistrict.filter((project) => !kind || project.kinds.includes(kind));
   const filtered = Boolean(kind || district);
   const count = (name: string) =>
-    projects.filter((project) => project.district === name && (!kind || project.kinds.includes(kind))).length;
-  const worked = districts.filter((name) => projects.some((project) => project.district === name));
+    projects.filter((project) => project.districts.includes(name as District) && (!kind || project.kinds.includes(kind))).length;
+  const worked = districts.filter((name) => projects.some((project) => project.districts.includes(name)));
   const others = districts.filter((name) => !worked.includes(name));
 
   function choose(change: Partial<ProjectFilter>) {
@@ -71,9 +71,9 @@ export function ProjectList({
     <section id="project-list" aria-labelledby="project-list-title" className="scroll-mt-16">
       <div className="sticky top-[var(--header-offset,0px)] z-[5] border-b border-line bg-paper transition-[top] duration-300 motion-reduce:transition-none">
         <Container>
-          {/* One sideways-scrolling row on phones. */}
+          {/* One sideways-scrolling row, the district first. */}
           {/* The right edge fades, so it is clear more buttons are off to the side. */}
-          <div className="-mx-4 flex items-center gap-2.5 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] max-sm:pr-10 sm:max-lg:pr-12 max-lg:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-1 lg:-ml-1">
+          <div className="-mx-4 flex items-center gap-2.5 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] max-sm:pr-10 sm:-mx-6 sm:px-6 sm:pr-12 lg:mx-0 lg:-ml-1 lg:pl-1">
             {kinds.length > 1 && (
               <div role="group" aria-label={t("Kind of work")} className="flex gap-2.5">
                 <button type="button" aria-pressed={kind === ""} onClick={() => choose({ kind: "" })} className={`${control} ${kind === "" ? on : off}`}>
@@ -101,7 +101,7 @@ export function ProjectList({
               aria-label={t("District")}
               value={district}
               onChange={(event) => choose({ district: event.target.value as ProjectFilter["district"] })}
-              className={`${control} order-first w-40 lg:order-last lg:ml-auto lg:w-52 ${district ? "border-leaf bg-film text-leaf-dark" : off}`}
+              className={`${control} order-first w-40 lg:w-44 ${district ? "border-leaf bg-film text-leaf-dark" : off}`}
             >
               <option value="">{t("All districts")}</option>
               <optgroup label={t("Where we have worked")}>
@@ -144,8 +144,8 @@ export function ProjectList({
         {shown.length > 0 ? (
           <ul key={title} className="mt-5 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {shown.map((project, index) => {
-              // The newest project, or an only result, gets the whole row.
-              const wide = shown.length === 1 || (!filtered && index === 0);
+              // With a photo, the newest project, or an only result, gets the whole row.
+              const wide = Boolean(project.photos?.length) && (shown.length === 1 || (!filtered && index === 0));
               return (
                 <li key={project.slug} style={step(index % 3)} className={`enter ${wide ? "sm:col-span-full" : ""}`}>
                   <ProjectCard project={project} wide={wide} rowOnPhones />

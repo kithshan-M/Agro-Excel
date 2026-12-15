@@ -9,7 +9,7 @@ import { projectsIntro } from "@/data/projects-intro";
 import { step } from "@/lib/motion";
 import { DistrictMap, FilteredDistrictMap } from "./district-map";
 
-export function HeroPanel({ counts }: { counts: Record<string, number> }) {
+export function HeroPanel({ counts, total }: { counts: Record<string, number>; total: number }) {
   const t = useT();
   return (
     <section className="overflow-hidden bg-[#7c3a20] text-white">
@@ -30,8 +30,8 @@ export function HeroPanel({ counts }: { counts: Record<string, number> }) {
         </div>
         {/* Phones have the district list above the projects instead. */}
         <div className="enter hidden md:block" style={step(3)}>
-          <Suspense fallback={<DistrictMap counts={counts} />}>
-            <FilteredDistrictMap counts={counts} />
+          <Suspense fallback={<DistrictMap counts={counts} total={total} />}>
+            <FilteredDistrictMap counts={counts} total={total} />
           </Suspense>
         </div>
       </Container>
