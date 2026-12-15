@@ -198,7 +198,12 @@ function Roadmap({ projects, full, district }: { projects: Project[]; full: bool
   const to = useHref();
   const whatsappLink = useWhatsapp();
   const [open, setOpen] = useState(false);
-  const firstEarlier = useRef<HTMLHeadingElement>(null);
+  // The heading of each stop, for moving there with the keyboard.
+  const heads = useRef(new Map<string, HTMLHeadingElement>());
+  const keep = (key: string) => (element: HTMLHeadingElement | null) => {
+    if (element) heads.current.set(key, element);
+    else heads.current.delete(key);
+  };
 
   const periods: { year: string; projects: Project[] }[] = [];
   for (const project of [...projects].sort((a, b) => {
@@ -218,10 +223,35 @@ function Roadmap({ projects, full, district }: { projects: Project[]; full: bool
   const earliest = span(milestones[0]?.year ?? earlier[earlier.length - 1]?.year ?? "")[0];
   const earlierYears = earlier.length > 0 ? `${earliest}–${span(earlier[0].year)[1]}` : "";
 
+  // The newest stop of each decade, by the year it started: 2019–2020 is in the 2010s.
+  const decades = new Map<number, string>();
+  const keys = [
+    ...periods.map((period) => period.year),
+    ...(full ? [...milestones].reverse().map((item) => item.year) : []),
+  ];
+  for (const key of keys) {
+    const decade = Math.floor(span(key)[0] / 10) * 10;
+    if (!decades.has(decade)) decades.set(decade, key);
+  }
+
   function unfold() {
     setOpen(true);
     // Keyboard and screen reader users carry on from the first year that appeared.
-    requestAnimationFrame(() => firstEarlier.current?.focus());
+    requestAnimationFrame(() => heads.current.get(earlier[0].year)?.focus());
+  }
+
+  /** Opens the earlier years if needed, then moves to the decade's newest stop. */
+  function jump(decade: number) {
+    const key = decades.get(decade);
+    if (!key) return;
+    if (folded) setOpen(true);
+    requestAnimationFrame(() => {
+      const heading = heads.current.get(key);
+      if (!heading) return;
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      heading.closest("li")?.scrollIntoView({ behavior: still ? "instant" : "smooth", block: "start" });
+      heading.focus({ preventScroll: true });
+    });
   }
 
   // The line runs down the left on phones, and between the years and the projects on large screens.
@@ -229,7 +259,7 @@ function Roadmap({ projects, full, district }: { projects: Project[]; full: bool
   const end =
     "after:absolute after:top-[1.375rem] after:bottom-0 after:left-[0.6875rem] after:w-0.5 after:bg-paper lg:after:left-[calc(9rem+1.5rem-1px)]";
   const stop =
-    "relative pb-10 pl-10 last:pb-0 last:after:absolute last:after:top-[1.375rem] last:after:bottom-0 last:after:left-[0.6875rem] last:after:w-0.5 last:after:bg-paper lg:grid lg:grid-cols-[9rem_1fr] lg:gap-x-12 lg:pl-0 lg:last:after:left-[calc(9rem+1.5rem-1px)]";
+    "relative scroll-mt-[calc(var(--header-offset,0px)+5.5rem)] pb-10 pl-10 last:pb-0 last:after:absolute last:after:top-[1.375rem] last:after:bottom-0 last:after:left-[0.6875rem] last:after:w-0.5 last:after:bg-paper lg:grid lg:grid-cols-[9rem_1fr] lg:gap-x-12 lg:pl-0 lg:last:after:left-[calc(9rem+1.5rem-1px)]";
   const dot = "absolute top-1.5 left-1 size-4 rounded-full ring-4 ring-paper lg:left-[calc(9rem+1.5rem-0.5rem)]";
   // The newest stop has a bigger dot, centred on the same line.
   const bigDot = "absolute top-1 left-0.5 size-5 rounded-full ring-4 ring-paper lg:left-[calc(9rem+1.5rem-0.625rem)]";
@@ -248,8 +278,8 @@ function Roadmap({ projects, full, district }: { projects: Project[]; full: bool
       >
         <span aria-hidden="true" className={newest ? `${bigDot} bg-leaf ring-leaf/25` : `${dot} bg-leaf`} />
         <h3
-          ref={folds && index === recent ? firstEarlier : undefined}
-          tabIndex={folds && index === recent ? -1 : undefined}
+          ref={keep(period.year)}
+          tabIndex={-1}
           className={`${year} outline-none lg:sticky lg:top-[calc(var(--header-offset,0px)+5.5rem)] lg:self-start`}
         >
           {period.year}
@@ -279,55 +309,77 @@ function Roadmap({ projects, full, district }: { projects: Project[]; full: bool
   };
 
   return (
-    <ol className="relative mt-8 before:absolute before:top-3 before:bottom-3 before:left-[0.6875rem] before:w-0.5 before:bg-line lg:before:left-[calc(9rem+1.5rem-1px)]">
-      {full && (
-        <li className={`enter ${stop}`}>
-          <span aria-hidden="true" className={`${dot} border-2 border-leaf bg-paper`} />
-          <h3 className={`${year} text-leaf`}>{t("Your project next")}</h3>
-          <div className="mt-1 lg:mt-0.5">
-            <p className="max-w-xl text-lg leading-snug">{t("Tell us about your land and what you want to grow.")}</p>
-            <a
-              href={whatsappLink("a project") ?? to("/contact")}
-              className="mt-4 inline-flex min-h-12 items-center rounded-md bg-leaf px-6 font-semibold text-white transition-colors hover:bg-leaf-dark"
-            >
-              {t("Ask us")}
-            </a>
-          </div>
-        </li>
+    <>
+      {decades.size > 1 && (
+        <nav aria-label={t("Jump to years")} className="mt-5">
+          {/* One sideways-scrolling row on phones. */}
+          <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+            {[...decades.keys()].map((decade) => (
+              <li key={decade} className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => jump(decade)}
+                  className="flex min-h-11 cursor-pointer items-center rounded-full border border-field bg-white px-4 font-semibold transition-colors hover:border-leaf hover:text-leaf"
+                >
+                  {t("{year}s", { year: decade })}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
-      {periods.slice(0, folds ? recent : undefined).map(periodStop)}
-      {folded && (
-        // Ends the line while the earlier years are folded away.
-        <li className={`${stop} pb-0 ${end}`}>
-          <span aria-hidden="true" className={`${dot} border-2 border-dashed border-leaf bg-paper`} />
-          <p className="text-sm text-muted lg:pt-1 lg:text-right">
-            {t("{count} projects", { count: countProjects(earlier.flatMap((period) => period.projects)) })}
-          </p>
-          <div className="mt-2 lg:mt-0">
-            <button
-              type="button"
-              aria-expanded={false}
-              onClick={unfold}
-              className="inline-flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-md border border-leaf bg-white px-5 py-2 text-left leading-snug font-semibold text-leaf transition-colors hover:bg-film max-sm:w-full"
-            >
-              {t("Show earlier years ({years})", { years: earlierYears })}
-              <svg viewBox="0 0 20 20" aria-hidden="true" className="size-4 shrink-0 fill-none stroke-current stroke-[2.5]">
-                <path d="m5 8 5 5 5-5" />
-              </svg>
-            </button>
-          </div>
-        </li>
-      )}
-      {/* Earlier years stay in the page while folded, for search engines and find in page. */}
-      {earlier.map((period, index) => periodStop(period, index + recent))}
-      {full &&
-        [...milestones].reverse().map((item) => (
-          <li key={item.year} hidden={folded} className={`enter ${stop}`}>
-            <span aria-hidden="true" className={`${dot} bg-sun`} />
-            <h3 className={year}>{item.year}</h3>
-            <p className="mt-1 max-w-xl text-lg leading-snug lg:mt-0.5">{t(item.text)}</p>
+      <ol className="relative mt-8 before:absolute before:top-3 before:bottom-3 before:left-[0.6875rem] before:w-0.5 before:bg-line lg:before:left-[calc(9rem+1.5rem-1px)]">
+        {full && (
+          <li className={`enter ${stop}`}>
+            <span aria-hidden="true" className={`${dot} border-2 border-leaf bg-paper`} />
+            <h3 className={`${year} text-leaf`}>{t("Your project next")}</h3>
+            <div className="mt-1 lg:mt-0.5">
+              <p className="max-w-xl text-lg leading-snug">{t("Tell us about your land and what you want to grow.")}</p>
+              <a
+                href={whatsappLink("a project") ?? to("/contact")}
+                className="mt-4 inline-flex min-h-12 items-center rounded-md bg-leaf px-6 font-semibold text-white transition-colors hover:bg-leaf-dark"
+              >
+                {t("Ask us")}
+              </a>
+            </div>
           </li>
-        ))}
-    </ol>
+        )}
+        {periods.slice(0, folds ? recent : undefined).map(periodStop)}
+        {folded && (
+          // Ends the line while the earlier years are folded away.
+          <li className={`${stop} pb-0 ${end}`}>
+            <span aria-hidden="true" className={`${dot} border-2 border-dashed border-leaf bg-paper`} />
+            <p className="text-sm text-muted lg:pt-1 lg:text-right">
+              {t("{count} projects", { count: countProjects(earlier.flatMap((period) => period.projects)) })}
+            </p>
+            <div className="mt-2 lg:mt-0">
+              <button
+                type="button"
+                aria-expanded={false}
+                onClick={unfold}
+                className="inline-flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-md border border-leaf bg-white px-5 py-2 text-left leading-snug font-semibold text-leaf transition-colors hover:bg-film max-sm:w-full"
+              >
+                {t("Show earlier years ({years})", { years: earlierYears })}
+                <svg viewBox="0 0 20 20" aria-hidden="true" className="size-4 shrink-0 fill-none stroke-current stroke-[2.5]">
+                  <path d="m5 8 5 5 5-5" />
+                </svg>
+              </button>
+            </div>
+          </li>
+        )}
+        {/* Earlier years stay in the page while folded, for search engines and find in page. */}
+        {earlier.map((period, index) => periodStop(period, index + recent))}
+        {full &&
+          [...milestones].reverse().map((item) => (
+            <li key={item.year} hidden={folded} className={`enter ${stop}`}>
+              <span aria-hidden="true" className={`${dot} bg-sun`} />
+              <h3 ref={keep(item.year)} tabIndex={-1} className={`${year} outline-none`}>
+                {item.year}
+              </h3>
+              <p className="mt-1 max-w-xl text-lg leading-snug lg:mt-0.5">{t(item.text)}</p>
+            </li>
+          ))}
+      </ol>
+    </>
   );
 }

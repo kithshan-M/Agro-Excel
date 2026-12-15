@@ -129,6 +129,8 @@ export const pages: Record<string, string> = {
   "Our journey since 1995": "1995 සිට අපගේ ගමන",
   "Your project next": "ඊළඟට ඔබේ ව්‍යාපෘතිය",
   Latest: "නවතම",
+  "{year}s": "{year} දශකය",
+  "Jump to years": "වසර වෙත යන්න",
   "Show earlier years ({years})": "පෙර වසර පෙන්වන්න ({years})",
   "Kind of work": "වැඩ වර්ගය",
   District: "දිස්ත්‍රික්කය",

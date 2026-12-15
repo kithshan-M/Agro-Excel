@@ -130,6 +130,8 @@ export const pages: Record<string, string> = {
   "Our journey since 1995": "1995 முதல் எங்கள் பயணம்",
   "Your project next": "அடுத்து உங்கள் திட்டம்",
   Latest: "சமீபத்தியது",
+  "{year}s": "{year}கள்",
+  "Jump to years": "ஆண்டுகளுக்குச் செல்லுங்கள்",
   "Show earlier years ({years})": "முந்தைய ஆண்டுகளைக் காட்டு ({years})",
   "Kind of work": "பணியின் வகை",
   District: "மாவட்டம்",
