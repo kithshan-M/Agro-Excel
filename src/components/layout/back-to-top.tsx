@@ -11,27 +11,6 @@ function goToTop() {
   document.querySelector<HTMLAnchorElement>("header a")?.focus({ preventScroll: true });
 }
 
-/** Link in the footer. */
-export function BackToTop() {
-  const t = useT();
-  return (
-    <button
-      type="button"
-      onClick={goToTop}
-      className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-white underline-offset-4 hover:underline"
-    >
-      {t("Back to top")}
-      <svg
-        viewBox="0 0 20 20"
-        aria-hidden="true"
-        className="size-4 fill-none stroke-current stroke-[2.2]"
-      >
-        <path d={arrow} />
-      </svg>
-    </button>
-  );
-}
-
 /**
  * Round button on the right, three quarters of the way down the screen. It shows
  * after some scrolling, and its ring fills up towards the end of the page. On
