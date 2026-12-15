@@ -1,5 +1,4 @@
-import type { Project } from "@/data/projects";
-import type { T } from "@/i18n/context";
+import { placesOf, type Project } from "@/data/projects";
 
 const icons = {
   Place: "M10 18s6-5.6 6-10a6 6 0 0 0-12 0c0 4.4 6 10 6 10Zm0-7.6a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8Z",
@@ -11,11 +10,11 @@ const icons = {
 
 export type FactName = keyof typeof icons;
 
-export const projectFacts = (project: Project, t: T) =>
+export const projectFacts = (project: Project) =>
   (
     [
-      // Place names stay as written; district names are translated.
-      ["Place", project.places ?? project.districts.map((district) => t(district)).join(", ")],
+      // Place names stay as written in every language.
+      ["Place", placesOf(project)],
       ["Client", project.client],
       ["Size", project.size],
       ["Crop", project.crop],

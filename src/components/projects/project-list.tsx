@@ -2,7 +2,7 @@
 
 import { useHref, useT, useWhatsapp } from "@/i18n/context";
 import { Container } from "@/components/ui/container";
-import { districts, milestones, projectKinds, type District, type Project } from "@/data/projects";
+import { countProjects, districts, milestones, projectKinds, type Project } from "@/data/projects";
 import { step } from "@/lib/motion";
 import { noFilter, setProjectFilter, useProjectFilter, type ProjectFilter } from "@/lib/project-filter";
 import { kindColours } from "./kind-tags";
@@ -29,12 +29,19 @@ export function ProjectList({
   const kinds = projectKinds.filter((name) =>
     projects.some((project) => project.kinds.includes(name)),
   );
-  const inDistrict = projects.filter((project) => !district || project.districts.includes(district));
+  const inDistrict = projects.filter(
+    (project) => !district || project.sites.some((site) => site.district === district),
+  );
   const shown = inDistrict.filter((project) => !kind || project.kinds.includes(kind));
   const filtered = Boolean(kind || district);
-  const count = (name: string) =>
-    projects.filter((project) => project.districts.includes(name as District) && (!kind || project.kinds.includes(kind))).length;
-  const worked = districts.filter((name) => projects.some((project) => project.districts.includes(name)));
+  // One place is one project.
+  const count = (name: (typeof districts)[number]) =>
+    countProjects(projects.filter((project) => !kind || project.kinds.includes(kind)), name);
+  const worked = districts.filter((name) =>
+    projects.some((project) => project.sites.some((site) => site.district === name)),
+  );
+  const total = countProjects(projects);
+  const shownCount = countProjects(shown, district);
   const others = districts.filter((name) => !worked.includes(name));
 
   function choose(change: Partial<ProjectFilter>) {
@@ -91,7 +98,7 @@ export function ProjectList({
                     <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${kindColours[name].dot} ${kind === name ? "ring-2 ring-white" : ""}`} />
                     {t(name)}{" "}
                     <span className="opacity-75">
-                      ({inDistrict.filter((project) => project.kinds.includes(name)).length})
+                      ({countProjects(inDistrict.filter((project) => project.kinds.includes(name)), district)})
                     </span>
                   </button>
                 ))}
@@ -128,8 +135,8 @@ export function ProjectList({
           </h2>
           <p role="status" className="text-muted">
             {filtered
-              ? t("{count} of {total}", { count: shown.length, total: projects.length })
-              : t(projects.length === 1 ? "{count} project" : "{count} projects", { count: projects.length })}
+              ? t("{count} of {total}", { count: shownCount, total })
+              : t(total === 1 ? "{count} project" : "{count} projects", { count: total })}
           </p>
           {filtered && (
             <button
@@ -142,7 +149,7 @@ export function ProjectList({
           )}
         </div>
         {shown.length > 0 ? (
-          <Roadmap key={title} projects={shown} full={!filtered} />
+          <Roadmap key={title} projects={shown} full={!filtered} district={district} />
         ) : (
           <div className="enter mt-5 rounded-lg border border-line bg-white p-8 sm:p-12">
             <p className="font-display text-2xl font-semibold">{t("No projects to show here yet")}</p>
@@ -182,7 +189,7 @@ const span = (year: string) => {
  * projects beside it. Unfiltered, it starts with an invitation to be next and
  * ends with how it all began.
  */
-function Roadmap({ projects, full }: { projects: Project[]; full: boolean }) {
+function Roadmap({ projects, full, district }: { projects: Project[]; full: boolean; district: ProjectFilter["district"] }) {
   const t = useT();
   const to = useHref();
   const whatsappLink = useWhatsapp();
@@ -228,8 +235,8 @@ function Roadmap({ projects, full }: { projects: Project[]; full: boolean }) {
           <h3 className={`${year} lg:sticky lg:top-[calc(var(--header-offset,0px)+5.5rem)] lg:self-start`}>
             {period.year}
             <span className="mt-0.5 block font-sans text-sm font-normal tracking-normal text-muted">
-              {t(period.projects.length === 1 ? "{count} project" : "{count} projects", {
-                count: period.projects.length,
+              {t(countProjects(period.projects, district) === 1 ? "{count} project" : "{count} projects", {
+                count: countProjects(period.projects, district),
               })}
             </span>
           </h3>

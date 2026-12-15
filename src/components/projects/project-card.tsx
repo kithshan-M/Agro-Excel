@@ -3,7 +3,7 @@
 import { useT } from "@/i18n/context";
 import Image from "next/image";
 import { Link } from "@/components/ui/link";
-import type { Project } from "@/data/projects";
+import { districtsOf, placesOf, type Project } from "@/data/projects";
 import { projectPhoto } from "@/lib/project-photo";
 import { KindTags } from "./kind-tags";
 import { FactIcon, projectFacts } from "./project-facts";
@@ -67,7 +67,7 @@ export function ProjectCard({
             href={`/projects/${project.slug}`}
             className="transition-colors after:absolute after:inset-0 group-hover:text-leaf"
           >
-            {t(project.title ?? project.places)}
+            {project.title ? t(project.title) : placesOf(project)}
           </Link>
         </h3>
         <p
@@ -82,7 +82,7 @@ export function ProjectCard({
         <ul
           className={`flex flex-wrap gap-x-5 gap-y-2 ${wide ? "mt-5" : "mt-3 mb-5"} ${row ? "max-sm:mt-2 max-sm:mb-3 max-sm:gap-x-3 max-sm:gap-y-1 max-sm:text-sm" : ""}`}
         >
-          {projectFacts(project, t).map(([name, value]) => (
+          {projectFacts(project).map(([name, value]) => (
             <li key={name} className="flex min-w-0 items-center gap-2">
               <FactIcon name={name} />
               <span className="min-w-0">
@@ -125,11 +125,11 @@ export function TextCard({
 }) {
   const t = useT();
   // Without a title the places are the heading, so the facts name the districts instead.
-  const facts = projectFacts(project, t)
+  const facts = projectFacts(project)
     .filter(([name]) => name !== "Finished")
     .map(([name, value]): [typeof name, string] =>
       name === "Place" && !project.title
-        ? [name, project.districts.map((district) => t(district)).join(", ")]
+        ? [name, districtsOf(project).map((district) => t(district)).join(", ")]
         : [name, value],
     );
 
@@ -147,7 +147,7 @@ export function TextCard({
         </div>
       )}
       <Heading className="text-xl leading-snug font-bold tracking-tight break-words">
-        {project.title ? t(project.title) : project.places}
+        {project.title ? t(project.title) : placesOf(project)}
       </Heading>
       {project.summary && <p className="mt-2 leading-relaxed text-muted">{t(project.summary)}</p>}
       <ul className="mt-4 grid gap-2">

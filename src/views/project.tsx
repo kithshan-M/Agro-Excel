@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ProjectDetail } from "@/components/projects/project-detail";
-import type { Project } from "@/data/projects";
+import { placesOf, type Project } from "@/data/projects";
 import type { Lang } from "@/i18n/translate";
 import { pageMeta } from "@/i18n/meta";
 import { checkProjects } from "@/lib/check-projects";
@@ -25,7 +25,7 @@ export async function projectMeta(lang: Lang, params: Params) {
   if (!project) return {};
 
   const photo = projectPhoto(project.photos![0]);
-  const name = project.title ?? project.places ?? project.year;
+  const name = project.title ?? placesOf(project);
   return pageMeta(lang, `/projects/${project.slug}`, {
     title: name,
     description: project.summary ?? name,

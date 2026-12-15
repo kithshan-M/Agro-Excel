@@ -12,7 +12,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { Reveal } from "@/components/ui/reveal";
-import type { Project } from "@/data/projects";
+import { placesOf, type Project } from "@/data/projects";
 import { useHref, useT, useWhatsapp } from "@/i18n/context";
 import { step } from "@/lib/motion";
 
@@ -31,7 +31,7 @@ export function ProjectDetail({
 }) {
   const t = useT();
   const to = useHref();
-  const name = project.title ? t(project.title) : (project.places ?? project.year);
+  const name = project.title ? t(project.title) : placesOf(project);
   const vars = { title: name };
   const link = useWhatsapp()(topic, vars);
 
@@ -73,7 +73,7 @@ export function ProjectDetail({
             <aside aria-label={t("About this project")} className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
               <div className="rounded-lg border border-line bg-white p-6 lg:sticky lg:top-24">
                 <dl>
-                  {projectFacts(project, t).map(([name, value]) => (
+                  {projectFacts(project).map(([name, value]) => (
                     // Only a dt and a dd in each group, so screen readers read them as a pair.
                     <div key={name} className="relative border-b border-line py-3 pl-8 first:pt-0 max-md:last:border-0 max-md:last:pb-0">
                       <dt className="text-sm text-muted">
@@ -202,7 +202,7 @@ function Step({ project, label, back = false }: { project: Project; label: strin
         {!back && <Arrow />}
       </span>
       <span className="mt-1 block text-lg font-semibold transition-colors group-hover:text-leaf">
-        {project.title ? t(project.title) : (project.places ?? project.year)}
+        {project.title ? t(project.title) : placesOf(project)}
       </span>
     </Link>
   );
